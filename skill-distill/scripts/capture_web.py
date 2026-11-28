@@ -47,6 +47,29 @@ def blank(png):
     return ImageStat.Stat(im).stddev[0] < 4.0   # a flat single-colour frame
 
 
+def inside(root, path):
+    real = os.path.realpath(path)
+    return os.path.commonpath([root, real]) == root
+
+
+def serve_static(port):
+    """Like `python -m http.server` on the current folder, but 404 for anything whose real path is outside it
+    (for example a symlink to /), so the page under test can't read other files on the machine."""
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    root = os.path.realpath(os.getcwd())
+
+    class Handler(SimpleHTTPRequestHandler):
+        def send_head(self):
+            path = self.translate_path(self.path)
+            pages = getattr(self, "index_pages", ("index.html", "index.htm"))
+            if not all(inside(root, p) for p in [path, *(os.path.join(path, i) for i in pages)]):
+                self.send_error(404, "File not found"); return None
+            return super().send_head()
+
+    ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=root)).serve_forever()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", required=True); ap.add_argument("--out", required=True)
@@ -55,7 +78,8 @@ def main():
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     port = free_port()
-    cmd = (a.start or f"{shlex.quote(sys.executable)} -m http.server {{port}} --bind 127.0.0.1").replace("{port}", str(port))
+    static = f"{shlex.quote(sys.executable)} {shlex.quote(os.path.abspath(__file__))} --serve-static {{port}}"
+    cmd = (a.start or static).replace("{port}", str(port))
     log = open(out / "server.log", "w")
     srv = subprocess.Popen(cmd, shell=True, cwd=a.dir, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     url = f"http://127.0.0.1:{port}{a.path}"
@@ -104,4 +128,4 @@ def finish(out, res):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(serve_static(int(sys.argv[2])) if sys.argv[1:2] == ["--serve-static"] else main())
