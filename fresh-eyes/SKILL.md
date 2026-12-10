@@ -12,7 +12,7 @@ Five persona agents each get their own real Chrome, walk the app from the landin
 1. **Pick the target.** The app must already be running at an http(s) URL. Start the dev server in the background if needed. Use a local or staging URL: the breaker persona submits junk and duplicate forms, so it creates real records. If the only URL is production, get explicit approval first.
 2. **Define first success** as one observable end state ("signed up and saw the dashboard with their first project"). Derive it from the conversation or the product; ask only when it can't be inferred. Collect **notes** a stranger couldn't discover: test credentials, how to get past email verification, seeded data.
 3. **Set up once:**
-   - `npm --prefix <skill-dir>/scripts install` when `<skill-dir>/scripts/node_modules` is missing.
+   - Run `npm --prefix <skill-dir>/scripts install` only if `playwright-core` is not already installed at the package root (check with `node -e "import('playwright-core')"` from `<skill-dir>/scripts`).
    - `mkdir -p ~/.pi/agent/workflows && ln -sf <skill-dir>/workflow.js ~/.pi/agent/workflows/fresh-eyes.js`
    - Google Chrome must be installed, or `CHROME_PATH` set.
 4. **Run** the `workflow` tool: action `run`, name `fresh-eyes`, args:

@@ -32,7 +32,7 @@ The Scandinavian design skill is written for codebases where markup, styles, scr
 
 ## Harness scripts
 
-Execute these with Node. They require `playwright-core` (`npm i` in the skill's `scripts/`) and a locally installed Google Chrome; they launch Chrome with CSP bypass so injected styles and web fonts load on strict sites.
+Execute these with Node. They require `playwright-core` (installed with this package, or `npm i` in the skill's `scripts/` when used standalone) and a locally installed Google Chrome; they launch Chrome with CSP bypass so injected styles and web fonts load on strict sites.
 
 Every script takes a URL, which is the normal way to use them and works on any page including a local dev server. Inside this repo they also accept an id from `demos/sites.json`, which resolves to that demo's URL and injects its `theme.css` and the shared consent stylesheet before measuring — that mode exists for the eval and is not needed elsewhere.
 
