@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Edit writing to remove AI patterns and improve its voice. Use only when the user explicitly invokes this skill or requests an Unslop editing pass.
+description: Edit writing to remove AI patterns and improve its voice.
 disable-model-invocation: true
 ---
 
@@ -18,6 +18,7 @@ Edit text to remove AI patterns and add human voice.
 ## Adding soul
 
 Removing patterns is half the job. Sterile, voiceless writing is just as obvious.
+When editing provenance-constrained drafts (like `content-machine` output), do not invent opinions, feelings, or first-person interiority that are not in the author's source material.
 
 - **Have opinions.** React to facts instead of neutrally listing pros and cons.
 - **Vary rhythm.** Short sentences. Then longer ones that take their time. Mix it up.

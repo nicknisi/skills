@@ -19,3 +19,6 @@ the harness allows it, so the only instructions the student gets are the prompt 
 
 Adding a harness: copy `omp.sh`, change the command, and check that `extract_session.py` reads the log
 (add a parser there if it doesn't).
+
+Note: `opencode.sh` writes `opencode run --format json` output to `$TRACE_DIR/session.jsonl`, but automatic
+`trace.md` extraction for `opencode` is not yet implemented in `extract_session.py`.

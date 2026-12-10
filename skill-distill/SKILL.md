@@ -1,6 +1,7 @@
 ---
 name: skill-distill
-description: 'Turn a good coding-agent session (Claude Code, Codex, omp) into a skill that lets a chosen open-weight model in a chosen harness reproduce the same task, by looping: write the skill, run the student in tmux on a fresh copy of the starting state, compare its result with the reference, fix the skill, run again, until the student matches and the user accepts it. Use when the user says "distill this session", "make a skill so DeepSeek/GLM/Qwen can do what you just did", "teach <model> in <harness> to reproduce this", or "skill-distill". Not for writing a general-purpose skill from scratch with no reference session, and not for fine-tuning.'
+description: Distill a successful coding-agent session (Claude Code, Codex, omp, pi) into an iteratively tested skill that lets a chosen open-weight model and harness reproduce the task. Not for writing skills from scratch or fine-tuning.
+disable-model-invocation: true
 ---
 
 # skill-distill
@@ -23,7 +24,7 @@ Get these from the conversation. Ask only for what is missing and cannot be work
 | input | default |
 |---|---|
 | student harness + model | must be named by the user. Check that it answers before going further (step 1) |
-| reference session | the current session: `scripts/extract_session.py --current claude --cwd <dir>` (or `codex`, `omp`) |
+| reference session | the current session: `scripts/extract_session.py --current claude --cwd <dir>` (or `codex`, `omp`, `pi`) |
 | task prompt | the first user message of the reference, verbatim. Do not improve it: the student gets the same prompt |
 | starting state | the git commit the reference started from (`git rev-list -1 --before=<session start> HEAD`), or `empty` |
 | where the reference's result lives | the reference's working directory |
@@ -98,15 +99,17 @@ weaker than you, often has a shorter usable context, and follows text literally.
 
 ```
 python3 scripts/distill.py trial runs/<task> -k 3        # iteration N, 3 trials in tmux
-python3 scripts/distill.py status runs/<task>            # tmux attach -t distill-<task> to watch
-python3 scripts/distill.py wait runs/<task> --timeout 540 # repeat until all trials exit
+python3 scripts/distill.py status runs/<task>            # non-blocking check; tmux attach -t distill-<task> to watch
+python3 scripts/distill.py wait runs/<task> --timeout 540 # blocks until trials exit or timeout (exit 2 = still running)
 ```
 
 Each trial gets a fresh copy of the starting state, a frozen copy of the skill in `.skill/<name>/`, and the
 original prompt plus one line pointing at the skill. Nothing else. Use 3 trials per iteration: open models
-are noisy, and one lucky run proves nothing. Keep working while trials run (prepare the next checks,
-re-read the reference); check back every few minutes. Don't sit idle, and don't stop trials early unless
-they are clearly stuck (same error repeating for 10+ minutes); if you do, say so in the verdict.
+are noisy, and one lucky run proves nothing. Use non-blocking `distill.py status` while doing prep work
+(writing checks, re-reading the reference); once you have nothing left to prepare, block on `distill.py wait
+runs/<task> --timeout 540` (exit code 2 means trials are still running—call it again until they finish). Don't
+stop trials early unless they are clearly stuck (same error repeating for 10+ minutes); if you do, say so in
+the verdict.
 
 ## 6. Judge each trial
 

@@ -43,7 +43,7 @@ With pagination enabled, JSON output is `{ tweets, nextCursor }`. Read tweets fr
 
 **Stop fetching when** the oldest tweet's `createdAt` is older than 24 hours, the page is empty, or there is no next cursor. Stop and report incomplete coverage if a cursor repeats or a request fails, including authentication errors and rate limits. Do not retry in a tight loop.
 
-**Merge all tweets** from paginated responses, deduplicate by `id`, then filter by `createdAt` >= (now - 24h).
+**Merge all tweets** from paginated responses, deduplicate by `id`, then filter by `createdAt` >= (now - 24h). From each tweet, extract `author.username`, `text`, and `id`, construct its source link as `https://x.com/{username}/status/{id}`, and resolve `t.co` links in `text` to their actual URLs when relevant.
 
 ## Filtering Criteria
 
@@ -92,20 +92,3 @@ Use the `artifact` tool when available with `action: "create"`, `kind: "html"`, 
 Before handing it over, inspect the rendered page for readable cards, working source links, and a usable narrow-screen layout. Verify that reduced-motion mode disables decorative motion. If browser inspection is unavailable, say so rather than claiming visual verification.
 
 Finish with a short link to the artifact or saved file. Do not repeat the digest in chat.
-
-## Example Usage
-
-User: "What's happening in AI today?"
-
-1. Fetch first page:
-   ```bash
-   bunx --bun @steipete/bird list-timeline 1894700501725229467 -n 100 --max-pages 1 --json
-   ```
-2. Read `tweets` and `nextCursor`. If the oldest tweet is still within the last 24 hours and a next cursor exists, fetch the next page with `--cursor` and `--max-pages 1`
-3. Repeat until reaching the cutoff or a stopping condition above
-4. Merge tweets, deduplicate by `id`, and filter to the last 24 hours by `createdAt`
-5. Extract `author.username`, `text`, and `id` from each tweet
-6. Build source link: `https://x.com/{username}/status/{id}`
-7. Extract t.co links from text, resolve to actual URLs when relevant
-8. Filter noise and categorize the curated news
-9. Generate, open, and check the animated HTML artifact, then return its link

@@ -10,7 +10,7 @@ import path from 'node:path';
 const USAGE = `usage: node browse.mjs <sessionDir> <command>
   start <desktop|mobile>      launch this session's Chrome (mobile = 375px, touch, slow 3G)
   goto <url>                  open a URL
-  look                        URL, title, and the page as an accessibility tree
+  look [selector]             URL, title, and the accessibility tree (defaults to body)
   click <selector> [--double] click (or double-click) the first match
   fill <selector> <text>      replace a field's value
   press <key>                 e.g. Enter, Tab, Escape
@@ -156,8 +156,12 @@ async function run() {
         await page.goto(rest[0], { waitUntil: 'domcontentloaded' });
         break;
       case 'look': {
-        const tree = await page.locator('body').ariaSnapshot();
-        out = tree.length > 15_000 ? `${tree.slice(0, 15_000)}\n... (truncated, scroll or click to see more)` : tree;
+        const selector = rest.join(' ') || 'body';
+        const tree = await page.locator(selector).first().ariaSnapshot();
+        out =
+          tree.length > 35_000
+            ? `${tree.slice(0, 35_000)}\n... (truncated; pass a narrower selector with \`look <selector>\` or use \`shot <name>\`)`
+            : tree;
         break;
       }
       case 'click': {

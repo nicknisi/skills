@@ -1,17 +1,12 @@
 ---
 name: brainrot
 description: >
-  Turn any topic, doc, article, README, or wall of text into "sludge content":
-  a split-screen web page with a narrated ELI5-style lesson on the left
-  (browser text-to-speech, one-word-at-a-time TikTok captions) and an endless
-  pixel platformer or Subway-Surfers-style gameplay video on the right. USE
-  WHEN the user says brainrot, sludge, subway surfers, smooth brain, "I can't
-  focus on this", "too much text", "read this to me", "teach me X but make it
-  fun / unhinged", "explain this like a TikTok", "help me get through this
-  doc", or pastes something long and wants to actually absorb it rather than
-  skim. Also for "eli5 with audio" or "narrate this". NOT FOR: a plain summary
-  or TL;DR, a serious reference document, a diagram-first explanation (use
-  eli5 or show-me), or deep comprehension with quizzes (use explain-this).
+  Turn any topic, doc, article, README, or wall of text into a 9:16 phone-style
+  "sludge content" web page with a narrated lesson and word-synced captions on
+  top (neural TTS with browser fallback) and synced 3D Minecraft-style parkour
+  (or optional YouTube gameplay) underneath. NOT FOR: a plain summary or TL;DR,
+  a serious reference document, a diagram-first explanation (use eli5 or
+  show-me), or deep comprehension with quizzes (use explain-this).
 disable-model-invocation: true
 ---
 
@@ -35,8 +30,9 @@ You write the beats. A bundled script turns them into the page and opens it.
 ## Two modes
 
 **teach** — the user names a topic and you write the lesson. If the topic is a
-real API, library, spec, or CLI, fetch the docs first (fetch_content) so
-method names and flags are real and current.
+real API, library, spec, or CLI, fetch the docs first (using your web fetch
+tool, e.g. `fetch_content`, or `curl`) so method names and flags are real and
+current.
 Remembered API surfaces are where narrated lessons go wrong, and a confident
 voice reading a wrong flag is worse than a hedge.
 
@@ -227,7 +223,8 @@ Tell the user to leave the tab visible while it records.
   general knowledge (no API surface to verify).
 - "/brainrot ./docs/ARCHITECTURE.md" → focus, read the file, chunk faithfully.
 - "I can't focus on this RFC, https://… just read it to me with the subway
-  surfers thing" → focus, fetch with fetch_content, chunk; mention the paste
-  box if they want real footage.
+  surfers thing" → focus, fetch the URL (using your web fetch tool, e.g.
+  `fetch_content`, or `curl`), chunk; mention the paste box if they want real
+  footage.
 - "teach me tanstack router loaders, make it dumb" → teach, fetch the docs
   first, then write; `code` fields carry the real function names.

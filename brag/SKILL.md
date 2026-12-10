@@ -1,18 +1,12 @@
 ---
 name: brag
-description: Turn the current project website into a short, polished, shareable launch video using Hyperframes. Use when someone says "/brag", "let's brag about this", "make a launch video", "turn this into a video", or wants to share what they built. Reads the project code directly — no live URL or screenshots needed.
+description: Turn the current project codebase into a short, polished launch video using Hyperframes (no live URL or screenshots needed).
+disable-model-invocation: true
 ---
 
 # /brag
 
 You built it. Now let's brag about it.
-
-## Invocation dispatch (must happen first)
-
-Before inspecting the project, parse the complete `/brag` invocation. If the
-invocation contains `--voice`, set `voice.enabled = true`. Enable narration
-only for that run. Do not enable narration automatically and do not fall back
-to the normal no-voice workflow.
 
 `/brag` turns the current project website or app into a short, polished, shareable launch video using Hyperframes. It is narrow, opinionated, and fun.
 
@@ -20,13 +14,13 @@ to the normal no-voice workflow.
 
 1. Reads the current project code to understand the app.
 2. Plans a short brag concept specific to this project.
-3. Scripts and storyboards the video.
-4. Hands a focused composition brief to Hyperframes.
+3. Scripts and storyboards the video in `brag-plan.md`.
+4. Builds the composition in Hyperframes directly from `brag-plan.md`.
 5. Validates, renders, and writes share copy.
 
 ## Parsing the invocation
 
-The user may invoke with natural language or flags:
+Parse the complete `/brag` invocation before inspecting the project. The user may invoke with natural language or flags:
 
 ```
 /brag
@@ -47,13 +41,11 @@ Parse these options:
 | `--title` | string | inferred from project |
 | `--voice` | flag | narration off |
 
-Voice is opt-in. If `--voice` is present, use Kokoro via Hyperframes and do
-not add any provider-selection logic. The voice workflow is intentionally
-single-provider.
+Voice is opt-in: enable narration for the run only when `--voice` is passed or the user explicitly asks to narrate (e.g. "narrate this"). Do not enable narration automatically, and when enabled do not fall back to the no-voice workflow. Use Kokoro via Hyperframes with no provider-selection logic — the voice workflow is intentionally single-provider.
 
 Tone can be a preset (`default`, `polished`, `yc-parody`, `chaotic`, `deadpan`, `cinematic`, `app-store`) or a creative direction such as "fake Series A launch from 2016", "museum exhibit", or "overproduced mobile game ad".
 
-When the user gives freeform tone direction, map it to the nearest preset for pacing and structure, but preserve the user's direction in the plan and composition brief.
+When the user gives freeform tone direction, map it to the nearest preset for pacing and structure, but preserve the user's direction in `brag-plan.md`.
 
 ## Narration guidance
 
@@ -77,7 +69,7 @@ Use a timestamp when:
 - The user explicitly asks for a new run without overriding previous results
 - A `brag-output/` directory already exists in the project
 
-Generate the timestamp at the start of the run (`YYYY-MM-DD-HHmmss`) and use it consistently for all output paths in that run: plan, brief, composition, render, and share copy.
+Generate the timestamp at the start of the run (`YYYY-MM-DD-HHmmss`) and use it consistently for all output paths in that run: plan, composition, render, and share copy.
 
 ## Skill directory
 
@@ -113,7 +105,7 @@ When music is selected, include a compact `Music cue guidance` section: read the
 **Read:** [references/step-3-compose.md](references/step-3-compose.md)
 **Read:** [references/audio.md](references/audio.md)
 
-Write the composition brief and use Hyperframes to create the video implementation in `<output-dir>/composition/`.
+Use `<output-dir>/brag-plan.md` and Hyperframes to create the video implementation in `<output-dir>/composition/`.
 
 `/brag` owns the product angle, source material, storyboard, tone, format, audio selection, music cue guidance, and delivery expectations. Hyperframes owns the concrete composition structure, exact animation timing, animation mechanics, runtime choices, linting rules, and render workflow.
 
@@ -125,7 +117,7 @@ Write the composition brief and use Hyperframes to create the video implementati
 
 **Read:** [references/step-4-deliver.md](references/step-4-deliver.md)
 
-Validate, preview, render to `<output-dir>/brag.mp4`, pick the best poster frame into `<output-dir>/brag.jpg`, bake that poster as the video's frame 0 so it's the idle thumbnail everywhere, and write `<output-dir>/share-copy.txt`.
+Validate, render to `<output-dir>/brag.mp4` (optionally previewing first), pick the best poster frame into `<output-dir>/brag.jpg`, bake that poster as the video's frame 0 so it's the idle thumbnail everywhere, and write `<output-dir>/share-copy.txt`.
 
 **Gate:** `<output-dir>/brag.mp4` exists. A best-frame poster `<output-dir>/brag.jpg` is picked (not an arbitrary frame) and baked as frame 0 of `brag.mp4`. Share copy is written.
 

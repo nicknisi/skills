@@ -2,15 +2,11 @@
 name: youtube-notes
 description: >-
   Pull captions from a YouTube video and turn them into chapter-aligned notes
-  where every claim carries a clickable timestamp. Use this whenever a
-  youtube.com or youtu.be link appears, including a bare pasted link with no
-  instructions attached, and whenever the user wants to summarize, digest,
-  triage, or take notes on a video, talk, lecture, keynote, podcast, or
-  interview: "is this worth watching", "TL;DR this talk", "what do they say
-  about X", "find the part where they discuss Y", "save this to my notes",
-  "get me the transcript". Prefer this over generic web fetching or page
-  readers for YouTube links, because the page HTML carries no transcript. Not
-  for downloading video or audio files, and not for local media.
+  with clickable timestamps. Use whenever a youtube.com or youtu.be link
+  appears—including a bare pasted link—or the user asks to summarize, question,
+  or get a transcript for a YouTube video. Prefer this over generic web
+  fetchers, since YouTube HTML carries no transcript. Not for downloading
+  video/audio or local media.
 ---
 
 # YouTube Notes
@@ -21,11 +17,12 @@ caption slivers into readable blocks — so your job is synthesis and judgment.
 
 ## Fetch
 
-One TypeScript file, run directly by Node with no build step. The `--help`
+One TypeScript file, run directly by Node with no build step. Resolve
+`scripts/fetch_video.ts` relative to this `SKILL.md`'s directory. The `--help`
 output is the authoritative flag reference:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/skills/youtube-notes/scripts/fetch_video.ts --help
+node scripts/fetch_video.ts --help
 ```
 
 It shells out to `uvx` for `youtube-transcript-api` (captions) and `yt-dlp`
@@ -80,7 +77,7 @@ thinks about X, answer that, cite it, and stop.
 | "give me the transcript"                                        | `transcript`                                |
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/skills/youtube-notes/scripts/fetch_video.ts "<url>" --mode triage
+node scripts/fetch_video.ts "<url>" --mode triage
 ```
 
 ## Long videos
@@ -90,7 +87,7 @@ reuse later. A 3h45m podcast is ~75k tokens in `full` and ~2k in `triage`, so
 target chapters rather than loading everything:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/skills/youtube-notes/scripts/fetch_video.ts "<url>" \
+node scripts/fetch_video.ts "<url>" \
   --mode full --chapters 3,7 --out /tmp/video.json
 ```
 
@@ -119,7 +116,7 @@ the user should agree to. Once they have agreed, keep using it for that
 conversation without asking again.
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/skills/youtube-notes/scripts/fetch_video.ts "<url>" \
+node scripts/fetch_video.ts "<url>" \
   --mode full --whisper-fallback
 ```
 

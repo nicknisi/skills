@@ -27,9 +27,9 @@ rule do.
 
 ## The protocol
 
-1. **One question at a time.** Never batch questions into a single
-   `ask_user_question` call or prose block. Each answer shapes the next
-   question. Batched questions get batched, shallow answers.
+1. **One question at a time.** Never batch questions into a single message or
+   interactive prompt call (e.g., `ask_user_question`). Each answer shapes the
+   next question. Batched questions get batched, shallow answers.
 
 2. **Classify each answer before moving on.**
    - *Specific* — names a moment, a number, a decision, a mistake: accept,

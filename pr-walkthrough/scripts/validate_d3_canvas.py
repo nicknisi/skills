@@ -45,6 +45,22 @@ class DataScriptExtractor(HTMLParser):
             self.parts.append(data)
 
 
+class ImgSrcExtractor(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.srcs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "img":
+            src = dict(attrs).get("src")
+            if src is not None:
+                self.srcs.append(src)
+
+
+def _is_remote_image_url(src: str) -> bool:
+    return bool(re.match(r"^(?:https?:)?//", src.strip(), re.I))
+
+
 def extract_graph_data(html_text: str) -> dict:
     parser = DataScriptExtractor()
     parser.feed(html_text)
@@ -81,6 +97,12 @@ def static_validate(html_text: str, data: dict) -> list[str]:
         if label not in html_text:
             errors.append(f"Missing required control label: {label}")
 
+    img_parser = ImgSrcExtractor()
+    img_parser.feed(html_text)
+    for src in img_parser.srcs:
+        if _is_remote_image_url(src):
+            errors.append(f"HTML <img> uses remote hotlink: {src}")
+
     graphs = data.get("graphs", [])
     graph_ids = {graph.get("id") for graph in graphs}
     missing = REQUIRED_GRAPHS - graph_ids
@@ -107,6 +129,10 @@ def static_validate(html_text: str, data: dict) -> list[str]:
             errors.append(f"Graph {graph_id} has no nodes")
         if graph_id in DIRECTED_EDGE_GRAPHS and not edges:
             errors.append(f"Graph {graph_id} has no edges")
+        if graph_id == "system-overview" and edges:
+            errors.append(
+                "Graph system-overview must have empty edges (PR-agnostic architectural cards, not a graph)"
+            )
         if not tour:
             errors.append(f"Graph {graph_id} has no guided tour")
         node_ids = {node.get("id") for node in nodes}
@@ -119,6 +145,33 @@ def static_validate(html_text: str, data: dict) -> list[str]:
                 errors.append(
                     f"Graph {graph_id} node {node.get('id')} missing explanatory text"
                 )
+            if graph_id == "system-overview":
+                if node.get("files"):
+                    errors.append(
+                        f"Graph system-overview node {node.get('id')} must have empty files"
+                    )
+                if node.get("comments"):
+                    errors.append(
+                        f"Graph system-overview node {node.get('id')} must have empty comments"
+                    )
+                for link in node.get("links") or []:
+                    url = str(link.get("url") or "")
+                    if "/files#diff-" in url or "/pull/" in url:
+                        errors.append(
+                            f"Graph system-overview node {node.get('id')} must not include PR delta links: {url}"
+                        )
+            for fig in node.get("figures") or []:
+                src = str(fig.get("src") or "").strip()
+                if _is_remote_image_url(src):
+                    errors.append(
+                        f"Graph {graph_id} node {node.get('id')} figure uses remote hotlink: {src}"
+                    )
+                elif src.lower().startswith("data:") and not src.lower().startswith(
+                    "data:image/"
+                ):
+                    errors.append(
+                        f"Graph {graph_id} node {node.get('id')} figure uses non-image data URI"
+                    )
         for edge in edges:
             if not edge.get("label"):
                 errors.append(
@@ -270,7 +323,7 @@ def main() -> int:
         "--html",
         required=True,
         type=Path,
-        help="Path to .warp/pr-walkthrough/index.html",
+        help="Path to the generated walkthrough HTML file (e.g., .pr-walkthrough/index.html)",
     )
     parser.add_argument(
         "--require-browser",

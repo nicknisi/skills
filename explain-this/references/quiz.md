@@ -76,6 +76,10 @@ nothing re-tests them.
 
 ## After the quiz
 
-Add every question to the deck (`scripts/sm2.ts add`) and log every attempt
-(`scripts/scan-signals.ts log`) per `review.md`. Grade free-text answers
-yourself — hit / partial / miss — never ask the learner to self-grade.
+Add each question to the deck (`scripts/sm2.ts add`). Then, for each graded
+attempt, run `scripts/sm2.ts grade <id> <hit|partial|miss> --mode inline` —
+this updates SM-2 scheduling and logs the signal to `signals.jsonl` in one
+step (do not also call `scripts/scan-signals.ts log` for graded attempts, or
+they will be double-logged). Only call `scripts/scan-signals.ts log` directly
+for skipped questions (`"result": "skip"`). Grade free-text answers yourself —
+hit / partial / miss — never ask the learner to self-grade.

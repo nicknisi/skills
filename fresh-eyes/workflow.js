@@ -136,8 +136,8 @@ NOTES FROM THE TEAM: ${NOTES}
 WHO YOU ARE: ${p.brief}
 
 YOUR BROWSER is your own Chrome, already running and already ${p.profile === 'mobile' ? 'emulating a 375px phone on slow 3G' : 'at desktop size'}. Drive it only through bash:
-  ${b} goto <url> | look | click <selector> [--double] | fill <selector> <text> | press <key> | back | scroll <down|up> | shot <name>
-look prints the page as an accessibility tree. Selectors are Playwright syntax: prefer role=button[name="Sign up"] using names from look, or text=Sign up.
+  ${b} goto <url> | look [selector] | click <selector> [--double] | fill <selector> <text> | press <key> | back | scroll <down|up> | shot <name>
+look prints the accessibility tree (defaults to body; pass a CSS/Playwright selector to narrow it). Selectors are Playwright syntax: prefer role=button[name="Sign up"] using names from look, or text=Sign up.
 Every action prints the URL, how long it took, and any console errors or failed requests (lines starting with !).
 To see the page the way a person does, take a shot and read the PNG path it prints.
 

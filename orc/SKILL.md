@@ -28,16 +28,16 @@ work and delegation requests to its parent, never shell out to bypass the limit.
 
 ## Choose models by the work
 
-Prefer fast, cheaper workers such as GLM 5.3, GPT-5.6 Terra or Sol, and Kimi K3
-Fast for work you can reliably check, including bounded implementation,
-repetitive edits, targeted research, and test execution. Confirm that checks
-exercise the requested behavior. A worker's confidence or its own newly written
-tests are not sufficient evidence.
+Prefer fast, lower-cost models from the live catalog for work you can reliably
+and deterministically check, including bounded implementation, repetitive
+edits, targeted research, and test execution. Confirm that checks exercise the
+requested behavior. A worker's confidence or its own newly written tests are
+not sufficient evidence.
 
-Use stronger models such as Fable 5.1 or GPT-6 Astra for uncertain, difficult,
+Use frontier reasoning models from the live catalog for uncertain, difficult,
 or high-risk work, especially when verification requires judgment. Do it
-yourself or delegate it. These are preferences, not fixed roles or a closed
-model list.
+yourself or delegate it. These are capability/cost tiers, not fixed roles or a
+closed model list.
 
 Resolve exact provider/model IDs from the available catalog and select each
 worker's model explicitly. Do not invent IDs or assume model inheritance. Use

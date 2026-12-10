@@ -1,6 +1,9 @@
 {
   "name": "nicknisi-skills",
   "private": true,
+  "scripts": {
+    "check": "node scripts/check-skills.mjs"
+  },
   "dependencies": {
     "playwright-core": "^1.62.1"
   },

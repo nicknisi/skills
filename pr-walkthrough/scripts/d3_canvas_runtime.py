@@ -20,6 +20,7 @@ def d3_canvas_css() -> str:
           --warp-panel: #1e1e1d;
           --warp-panel-2: #292929;
           --warp-border: #404040;
+          --border: var(--warp-border);
           --warp-text: #faf9f6;
           --warp-muted: #b4b4b2;
           --warp-dim: #868584;
@@ -81,6 +82,9 @@ def d3_canvas_css() -> str:
         .d3-detail-list li { border: 1px solid var(--warp-border); background: #121212; border-radius: 10px; padding: 10px; color: var(--warp-muted); line-height: 1.35; }
         .d3-file-link { display: block; overflow-wrap: anywhere; color: var(--warp-text); font-family: var(--warp-font-mono); font-size: 12px; }
         .d3-comment-author { display: block; color: var(--warp-accent); font-family: var(--warp-font-mono); font-size: 11px; margin-bottom: 4px; }
+        .d3-figure { margin: 0; }
+        .d3-figure img { display: block; max-width: 100%; border-radius: 6px; border: 1px solid var(--border); }
+        .d3-figure figcaption { margin-top: 6px; font-size: 12px; color: var(--warp-muted); }
         .d3-empty { color: var(--warp-dim); }
         @media (max-width: 1180px) { .d3-canvas-layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(680px, 1fr) auto; } .d3-control-panel, .d3-detail-panel { border: 0; border-bottom: 1px solid var(--warp-border); max-height: 360px; } }
         """).strip()
@@ -127,6 +131,14 @@ def d3_canvas_runtime_script() -> str:
           function escapeHtml(value) {{
             return String(value ?? '').replace(/[&<>"']/g, (char) => ({{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }}[char]));
           }}
+          function isAllowedFigureSrc(src) {{
+            const value = String(src ?? '').trim();
+            if (!value) return false;
+            if (/^(?:https?:)?\\/\\//i.test(value)) return false;
+            if (value.startsWith('data:')) return /^data:image\\//i.test(value);
+            if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return false;
+            return true;
+          }}
           function listItems(items, render) {{
             if (!items || items.length === 0) return '<p class="d3-empty">None attached.</p>';
             return `<ul class="d3-detail-list">${{items.map(render).join('')}}</ul>`;
@@ -153,6 +165,7 @@ def d3_canvas_runtime_script() -> str:
               return;
             }}
             const details = Array.isArray(node.details) ? node.details : [];
+            const figures = (Array.isArray(node.figures) ? node.figures : []).filter((fig) => fig && isAllowedFigureSrc(fig.src));
             const files = Array.isArray(node.files) ? node.files : [];
             const comments = Array.isArray(node.comments) ? node.comments : [];
             const links = Array.isArray(node.links) ? node.links : [];
@@ -162,6 +175,7 @@ def d3_canvas_runtime_script() -> str:
               <p class="d3-detail-summary">${{escapeHtml(node.summary || '')}}</p>
               ${{step?.nodeId === node.id ? `<section class="d3-detail-section"><h3>Tour context</h3><ul class="d3-detail-list"><li>${{escapeHtml(step.body || '')}}</li></ul></section>` : ''}}
               <section class="d3-detail-section"><h3>Explanation</h3>${{details.length ? `<ul class="d3-detail-list">${{details.map((item) => `<li>${{escapeHtml(item)}}</li>`).join('')}}</ul>` : '<p class="d3-empty">No additional detail provided.</p>'}}</section>
+              ${{figures.length ? `<section class="d3-detail-section"><h3>Visuals / Figures</h3><ul class="d3-detail-list">${{figures.map((fig) => `<li><figure class="d3-figure"><img src="${{escapeHtml(fig.src)}}" alt="${{escapeHtml(fig.alt || fig.caption || node.title || 'Figure')}}" loading="lazy" />${{fig.caption ? `<figcaption>${{escapeHtml(fig.caption)}}</figcaption>` : ''}}</figure></li>`).join('')}}</ul></section>` : ''}}
               <section class="d3-detail-section"><h3>Changed files</h3>${{listItems(files, (file) => `<li><a class="d3-file-link" href="${{escapeHtml(file.url || '#')}}" target="_blank" rel="noreferrer">${{escapeHtml(file.path || file.label || 'file')}}</a>${{file.note ? `<p>${{escapeHtml(file.note)}}</p>` : ''}}</li>`)}}</section>
               <section class="d3-detail-section"><h3>Existing review discussion</h3>${{listItems(comments, (comment) => `<li><span class="d3-comment-author">${{escapeHtml(comment.author || 'reviewer')}}</span>${{escapeHtml(comment.body || '')}}${{comment.url ? `<br><a href="${{escapeHtml(comment.url)}}" target="_blank" rel="noreferrer">Open comment</a>` : ''}}</li>`)}}</section>
               <section class="d3-detail-section"><h3>Links</h3>${{listItems(links, (link) => `<li><a href="${{escapeHtml(link.url || '#')}}" target="_blank" rel="noreferrer">${{escapeHtml(link.label || link.url || 'link')}}</a></li>`)}}</section>
@@ -435,7 +449,7 @@ def html_template(data: dict) -> str:
         <body>
           <main class="d3-walkthrough-shell">
             <header class="d3-walkthrough-header">
-              <div class="d3-kicker">Warp PR walkthrough</div>
+              <div class="d3-kicker">PR walkthrough</div>
               <h1>{html.escape(title)}</h1>
               <div class="d3-meta-row"><span>{html.escape(base)} ← {html.escape(head)}</span>{f'<a href="{html.escape(pr_url)}" target="_blank" rel="noreferrer">Open PR</a>' if pr_url else ''}</div>
               <p class="d3-summary">{html.escape(summary)}</p>
@@ -667,7 +681,7 @@ def main() -> int:
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
-        "--css", action="store_true", help="Print Brandalf-aligned D3 graph CSS."
+        "--css", action="store_true", help="Print dark-theme D3 graph CSS."
     )
     group.add_argument(
         "--runtime",

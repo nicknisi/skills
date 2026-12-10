@@ -10,8 +10,9 @@
 // tts.mjs) and embeds the audio + word timings into the page. Reads assets/template.html, injects the JSON into the data island, writes the
 // page (default: ~/.cache/brainrot/<slug>-<stamp>.html), opens it in the
 // default browser, and prints the path. The page loads three.js from cdnjs for
-// the 3D runner and falls back to a built-in 2D renderer when offline; YouTube
-// mode needs the network too. Everything else is inline.
+// the 3D runner; offline mode shows a short offline notice in the runner panel
+// while the narrated lesson continues to work. YouTube mode needs the network
+// too. Everything else is inline.
 
 import * as fs from "node:fs";
 import * as path from "node:path";

@@ -17,17 +17,13 @@
 // them. Pass `--exclude=<selector>` to name the mockup roots, so the number
 // this prints is the chrome you actually own.
 //
-//   node scripts/tints.js <url|siteId> [minSpread] [maxSpread] [width] [--exclude=sel]
+//   node scripts/tints.js <url> [minSpread] [maxSpread] [width] [--exclude=sel]
 
-const fs = require('fs');
-const path = require('path');
 const { chromium } = require('playwright-core');
 const { resolveOrExit, fail } = require('./target');
 
-// Match run-eval's browser identity. Without the real Chrome user agent and the
-// automation hint disabled, sites behind a WAF answer these probes with a 403
-// while the screenshots taken by run-eval succeed — so the audit silently
-// measures an error page.
+// Use a real Chrome user agent with the automation hint disabled so sites
+// behind a WAF do not answer the probe with a 403 error page.
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -42,7 +38,7 @@ const [targetArg, minArg, maxArg, widthArg] = args.filter(
 );
 const site = resolveOrExit(
   targetArg,
-  'usage: node scripts/tints.js <url|siteId> [minSpread] [maxSpread] [width] [--exclude=sel]',
+  'usage: node scripts/tints.js <url> [minSpread] [maxSpread] [width] [--exclude=sel]',
 );
 
 const minSpread = Number(minArg ?? 5);

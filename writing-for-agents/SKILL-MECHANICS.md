@@ -1,6 +1,6 @@
 # Skill mechanics
 
-The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
+The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, invocation choice, mechanical invariants, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
 
 ## Invocation
 
@@ -20,3 +20,11 @@ The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split of
 ## Router skills
 
 When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
+
+## Mechanical invariants
+
+- **Name parity**: frontmatter `name` must match the skill directory name.
+- **Description hygiene**: keep model-invoked descriptions concise (~150–250 characters, one trigger per distinct branch, no synonym lists). When `disable-model-invocation: true`, strip trigger and exclusion lists to a one-line human summary.
+- **Cross-skill composition**: `disable-model-invocation: true` skills cannot be reached by autonomous invocation; compose them via explicit relative file reads (e.g., `../grilling/SKILL.md`) rather than harness-specific `Skill` tool calls.
+- **Harness portability**: express actions in capability terms with optional harness hints and fallbacks (search tools, interactive prompts, artifacts), and resolve bundled scripts relative to the skill directory.
+- **Model-tier scope**: frontier-model unhobbling (goals and invariants over rigid choreography) applies to frontier skills; distilled skills targeting weaker student models (e.g., `skill-distill`) legitimately use tighter procedural scaffolding.

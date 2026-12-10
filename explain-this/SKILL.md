@@ -2,15 +2,11 @@
 name: explain-this
 description: >
   Explain any digital artifact — a paper, PDF, article, or codebase — so the
-  person actually understands it, not just skims it. Explanations are shaped by
-  a persistent learner profile, gated by comprehension quizzes, and feed a
-  spaced-repetition review loop. USE WHEN: explain this, explain this paper /
-  PDF / article / codebase, help me understand this, what does this mean, what
-  is this really saying, break this down, review my cards, explain-this review,
-  explain-this interview. NOT FOR: plain summarization when the user only wants
-  a TL;DR, writing new content, reviewing code for defects, explaining a diff
-  or PR, or quizzing on work just completed (the whiteboard skill does that,
-  and its defense cards land in this deck).
+  person actually understands it, shaped by a persistent learner profile, gated
+  by comprehension quizzes, and retained via spaced-repetition review. NOT FOR:
+  plain summarization when the user only wants a TL;DR, writing new content,
+  reviewing code for defects, or defending your own shipped PR/diff or quizzing
+  on work just completed (use whiteboard; its defense cards land in this deck).
 disable-model-invocation: true
 ---
 

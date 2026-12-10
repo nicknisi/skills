@@ -2,7 +2,7 @@
 
 ## File Format
 
-Posts are written in Markdown (`.md`).
+Posts are written in Markdown (`.md`) or MDX (`.mdx`).
 
 ## Frontmatter
 
@@ -39,43 +39,6 @@ tags:
 
 For a typical post, use `title`, `pubDate`, `tags`, and `description`. Add other fields only when relevant.
 
-## Target Word Counts
+## Length and Structure
 
-- **Short post**: 500-800 words (quick takes, single insights)
-- **Standard post**: 1000-1500 words (most posts)
-- **Long-form**: 2000+ words (deep dives, tutorials, narratives)
-
-Default to standard unless the user specifies otherwise.
-
-## Structural Skeleton
-
-```markdown
----
-title: ''
-pubDate: YYYY-MM-DD
-description: ''
-tags: []
----
-
-# Opening Hook
-
-[1-2 paragraphs: Set up tension, question, or current position]
-
-## Section 1: Context/Setup
-
-[Establish the situation, background, or problem]
-
-## Section 2: Journey/Discovery
-
-[Show the process, experimentation, or narrative middle]
-
-## Section 3: Resolution/Insight
-
-[Present the breakthrough, solution, or realization]
-
-## Closing
-
-[Tie back to opening, forward-looking perspective, actionable takeaway]
-```
-
-Section headers should be descriptive and specific to the content — the names above are structural placeholders, not literal headers.
+See `SKILL.md` (steps 1 and 5): length is source-proportional, and structure follows the chronology or argument already in the raw material rather than a fixed skeleton or word-count target.
