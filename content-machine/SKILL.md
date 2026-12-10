@@ -100,20 +100,13 @@ Non-negotiables, whatever the protocol says:
 - If he declines to be interviewed, the post ships with `[NICK: ...]` markers
   where his inner life would go. That is a correct outcome, not a failure.
 
-### 4. Read the corpus, not a description of it
+### 4. Load the `voice` skill and read the corpus
 
-Read 2–3 recent posts from `src/content/posts/` in full — most recent first, plus
+Read [`../voice/SKILL.md`](../voice/SKILL.md) along with its `references/voice-tone.md` and `references/content-lessons.md`. `voice` is the single source of truth for Nick's stance, paragraph cadence, punctuation, measured ceilings, prohibitions, and logged lessons (a draft that repeats a logged lesson fails even if every gate passes). Apply its **long-form drafts** register for posts and talks, or its **social and launch posts** register for release promo copy.
+
+Then read 2–3 recent posts from `src/content/posts/` in full — most recent first, plus
 any on a similar topic. Write connective prose consistent with **those**, not with
 a summary of them.
-
-Then read [`../voice/references/voice-tone.md`](../voice/references/voice-tone.md), which is now a list of **ceilings and
-prohibitions**, not features to hit. Requesting a feature makes a model execute it
-every time it applies; that's what produced eight aphorisms in an eight-section
-post. Only constraints are safe to state.
-
-Last, read [`../voice/references/content-lessons.md`](../voice/references/content-lessons.md). Lessons are constraints in the same
-category as the voice ceilings — a draft that repeats a logged lesson is a
-failed draft even if every gate passes.
 
 ### 5. Structure from the material
 
@@ -169,17 +162,14 @@ also the entire anti-detection strategy: provenance classifiers are invariant to
 rearranging Nick's words and reliably flag composed prose however it's styled
 (see "What detectors actually measure" below).
 
-Hard rules while drafting:
+Hard provenance rules while drafting (all voice ceilings, cadence, punctuation, and style prohibitions come from [`../voice/SKILL.md`](../voice/SKILL.md)):
 
 | Rule | Why |
 | ---- | --- |
 | Every mental-state sentence is a verbatim quote from step 3, or a `[NICK: what were you actually thinking here?]` marker | The core failure. Untagged invented interiority is an automatic fail. |
 | Prefer Nick's verbatim words over generated prose wherever they cover the ground | The draft is an arrangement, not a composition |
-| Sections end on information — a fact, a number, a command, or just stop | Eight aphoristic endings is the template's silhouette |
 | Every number traces to a source | "Twelve minutes of curiosity" was invented precision that narrativizes a life |
 | High-risk claims — numbers with units, versions, quotes, attributions — carry `[source: ...]` or a link in the sentence | slopcheck flags the gaps; cite from the working file or cut the sentence |
-| One sustained metaphor per post, maximum | A metaphor recurring across 3+ sections is a framework fingerprint |
-| No narrator stage directions | "Now watch what happened next" is Nick emceeing a post he'd never emcee |
 
 Where you'd reach for a rhetorical flourish, write the plain sentence instead and
 let Nick decide whether it deserves more.
@@ -260,12 +250,11 @@ Deliver:
 6. The working file — the claim → source ledger the draft was built from
 
 Then ask Nick exactly one feedback question: **"Anything the draft got wrong
-that I should never do again?"** If he answers, append the lesson to
-`../voice/references/content-lessons.md` (entry format at the top of that file). If he
-declines, append nothing. Never auto-derive lessons from slopcheck output — the
-gate feeds back through its own channel. Before appending, check the file and
-`../voice/references/voice-tone.md`: if the lesson restates an existing constraint, sharpen the
-existing entry in place instead of duplicating it.
+that I should never do again?"** If he answers, log the lesson through the
+`voice` skill (`../voice/references/content-lessons.md`, sharpening
+`../voice/references/voice-tone.md` in place if it already covers the rule). If
+he declines, append nothing. Never auto-derive lessons from slopcheck output —
+the gate feeds back through its own channel.
 
 **Do not publish a post whose first-person sentences Nick has not read and
 approved.** He isn't the editor of this artifact. He's the only source for half of
@@ -296,9 +285,8 @@ See `references/post-template.md` for frontmatter schema and file conventions.
 
 ## Bundled Resources
 
+- [`../voice/SKILL.md`](../voice/SKILL.md) — single source of truth for Nick's voice (owns `voice-tone.md` ceilings/prohibitions and `content-lessons.md` feedback log)
 - `references/interview.md` — research-brief format and interview protocol (stances, pushback, stop rule)
-- `../voice/references/voice-tone.md` — shared ceilings and prohibitions from the `voice` skill, with measured rates from his corpus
-- `../voice/references/content-lessons.md` — shared append-only lessons from Nick's feedback; read at draft time
 - `references/idea-vault.md` — unpicked post ideas from idea-sourcing runs
 - `references/post-template.md` — frontmatter schema and file conventions
 - `references/frameworks.md` — diagnostic vocabulary for critiquing a finished draft

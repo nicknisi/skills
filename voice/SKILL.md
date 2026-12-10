@@ -5,9 +5,9 @@ description: Rewrite any text (email, Slack, PR, docs, notes, social post, or dr
 
 # Nick Nisi's Voice
 
-Rewrite existing text, rough notes, or drafts so they sound like Nick Nisi.
+Single source of truth for writing and rewriting in Nick Nisi's voice. Used standalone to rewrite existing text, notes, or drafts, and loaded by [`content-machine`](../content-machine/SKILL.md) during long-form drafting.
 
-For full blog posts or conference talks built from scratch out of logs, research, and interviews, use `/skill:content-machine` instead (which shares this skill's voice references).
+For full blog posts or conference talks built from scratch out of logs, research, and interviews, use `/skill:content-machine` (it delegates all voice rules here).
 
 ## Before rewriting
 
