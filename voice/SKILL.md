@@ -28,7 +28,8 @@ Apply the same core stance (show the receipt, low ceremony, peer-to-peer) while 
 - **Never invent facts or inner life.** Do not fabricate numbers, claims, or mental states (what Nick felt, assumed, realized, or feared). If the input already states his reaction or opinion, keep it plainly; if the piece clearly needs his personal take and the input does not supply it, insert a `[NICK: ...]` marker or note the gap instead of inventing one.
 - **Preserve his verbatim phrasing when editing his own words.** When working from Nick's dictation, notes, or rough draft, tighten structure and mechanics rather than swapping his words for freshly composed synonyms.
 - **Say what it does, not how it feels.** Cut abstract metaphor nouns (`substrate`, `wedge`, `vector`, `nexus`, `flywheel`, `ratchet`, `paradigm`, `surface` as metaphor), puffery (`pivotal`, `groundbreaking`, `testament`), filler (`in order to`, `it is important to note`), and narrator emceeing (`now watch what happened next`). Prefer active voice and concrete mechanisms.
-- **Do not over-correct punctuation or voice.** Ceilings work in both directions. Keep natural rhythm and uneven sentence lengths rather than stripping every hedge or forcing a uniform cadence.
+- **Watch paragraph cadence and punctuation (top AI tells).** Keep connected thoughts together in normal multi-sentence paragraphs rather than chopping prose into short 1-2 sentence staccato bursts or dramatic one-liners. Default to plain periods and commas: avoid em dashes, semicolons, and mid-sentence colons in short messages (Slack, email, PRs, social), and keep em dashes rare (~1-2 per 1,000 words) in long-form.
+- **Keep natural slack.** Ceilings work in both directions. Leave uneven sentence lengths, mild hedges, and ordinary informative sentences instead of polishing every line into a punchline.
 - **Skip throat-clearing and summary tails.** Start on the point and stop when the point is made.
 
 ## Delivery and feedback

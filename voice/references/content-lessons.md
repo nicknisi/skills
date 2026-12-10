@@ -18,6 +18,10 @@ Entry format:
 
 ---
 
+## 2026-12-10 — voice-skill (cadence and punctuation tells)
+- **Lesson:** Keep connected thoughts in normal multi-sentence paragraphs (no choppy 1-2 sentence staccato bursts or single-line mic-drops) and default to plain periods and commas (avoid em dashes, semicolons, and mid-sentence colons in short messages; keep em dashes rare, around ~1-2 per 1,000 words, in long-form).
+- **Evidence:** Nick: "When trying to pass text as mine the biggest indicator i hear that they think it's Ai-generated is the paragraph sentence cadence (short paragraphs) and punctuation, btw."
+
 ## 2026-11-04 — fruit-fly-code-review (social launch posts)
 - **Lesson:** Social promo posts (X, LinkedIn) are not flat drafts: lead with a hook worth clicking, and fun, snark, or edge is welcome. The facts still need sources and the feelings still have to be Nick's.
 - **Evidence:** Nick on the first round of release-post drafts: "I want it to be compelling to click on. It can be fun, a little snarky, edgy, whatever, to do that."
