@@ -106,12 +106,12 @@ Read 2–3 recent posts from `src/content/posts/` in full — most recent first,
 any on a similar topic. Write connective prose consistent with **those**, not with
 a summary of them.
 
-Then read `references/voice-tone.md`, which is now a list of **ceilings and
+Then read [`../voice/references/voice-tone.md`](../voice/references/voice-tone.md), which is now a list of **ceilings and
 prohibitions**, not features to hit. Requesting a feature makes a model execute it
 every time it applies; that's what produced eight aphorisms in an eight-section
 post. Only constraints are safe to state.
 
-Last, read `references/content-lessons.md`. Lessons are constraints in the same
+Last, read [`../voice/references/content-lessons.md`](../voice/references/content-lessons.md). Lessons are constraints in the same
 category as the voice ceilings — a draft that repeats a logged lesson is a
 failed draft even if every gate passes.
 
@@ -261,10 +261,10 @@ Deliver:
 
 Then ask Nick exactly one feedback question: **"Anything the draft got wrong
 that I should never do again?"** If he answers, append the lesson to
-`references/content-lessons.md` (entry format at the top of that file). If he
+`../voice/references/content-lessons.md` (entry format at the top of that file). If he
 declines, append nothing. Never auto-derive lessons from slopcheck output — the
 gate feeds back through its own channel. Before appending, check the file and
-`voice-tone.md`: if the lesson restates an existing constraint, sharpen the
+`../voice/references/voice-tone.md`: if the lesson restates an existing constraint, sharpen the
 existing entry in place instead of duplicating it.
 
 **Do not publish a post whose first-person sentences Nick has not read and
@@ -297,8 +297,8 @@ See `references/post-template.md` for frontmatter schema and file conventions.
 ## Bundled Resources
 
 - `references/interview.md` — research-brief format and interview protocol (stances, pushback, stop rule)
-- `references/voice-tone.md` — ceilings and prohibitions, with measured rates from his corpus
-- `references/content-lessons.md` — append-only lessons from Nick's hand-off feedback; read at draft time
+- `../voice/references/voice-tone.md` — shared ceilings and prohibitions from the `voice` skill, with measured rates from his corpus
+- `../voice/references/content-lessons.md` — shared append-only lessons from Nick's feedback; read at draft time
 - `references/idea-vault.md` — unpicked post ideas from idea-sourcing runs
 - `references/post-template.md` — frontmatter schema and file conventions
 - `references/frameworks.md` — diagnostic vocabulary for critiquing a finished draft

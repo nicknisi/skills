@@ -15,7 +15,7 @@ See [`writing-for-agents/SKILL.md`](../writing-for-agents/SKILL.md) and [`writin
 
 ## Skill catalog
 
-### Model-invoked (6)
+### Model-invoked (7)
 
 Always visible to the agent so it can reach them autonomously when relevant.
 
@@ -25,6 +25,7 @@ Always visible to the agent so it can reach them autonomously when relevant.
 | **domain-modeling** | Build and sharpen a project's domain model, maintain a glossary-only `CONTEXT.md`, and record lightweight ADRs. |
 | **link-reader** | Fetch readable content from non-YouTube URLs: proxy APIs for X/Twitter and Reddit, markdown-first fallback for general web pages. |
 | **merge-risk** | Five-dimension PR merge-risk rubric (Alignment, Impact, Verification, Rollback cost, Error detection). |
+| **voice** | Rewrite any text (email, Slack, PR, docs, notes, social post, or draft) in Nick Nisi's voice, owning the shared voice ceilings and lessons references. |
 | **writing-for-agents** | Reference for authoring skills, `AGENTS.md` / `CLAUDE.md`, and agent-consumed docs. |
 | **youtube-notes** | Pull YouTube captions and metadata into chapter-aligned notes with clickable timestamps. |
 

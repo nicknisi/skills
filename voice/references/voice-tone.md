@@ -46,7 +46,7 @@ Forbidding moves produces voice. Requesting moves produces pastiche.
 
 ## Measured ceilings
 
-Rates from 20 published posts. Run `scripts/slopcheck.ts` for current numbers —
+Rates from 20 published posts. Run `../content-machine/scripts/slopcheck.ts` for current numbers —
 these drift as he writes more.
 
 | Feature | His rate | Ceiling | Notes |
