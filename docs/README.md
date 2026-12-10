@@ -28,7 +28,7 @@ Always visible to the agent so it can reach them autonomously when relevant.
 | **writing-for-agents** | Reference for authoring skills, `AGENTS.md` / `CLAUDE.md`, and agent-consumed docs. |
 | **youtube-notes** | Pull YouTube captions and metadata into chapter-aligned notes with clickable timestamps. |
 
-### User-invoked (23)
+### User-invoked (22)
 
 Set `disable-model-invocation: true` to stay out of always-loaded context; invoke explicitly with `/skill:<name>`.
 
@@ -44,8 +44,7 @@ Set `disable-model-invocation: true` to stay out of always-loaded context; invok
 | **fresh-eyes** | One-off first-time-user UX QA: five isolated Chrome personas walk a web app, rank friction, fix chosen issues, and replay to prove it. |
 | **grilling** | Stress-test a plan, decision, or idea through design-tree interviews with recommended answers. |
 | **llms-visibility** | Make websites, docs, and blogs readable to LLMs and coding agents via `llms.txt`, `.md` routes, `Accept: text/markdown`, `Link` headers, and `Content-Signal`. |
-| **orc** | Orchestrate parallel sub-agents from kickoff or mid-task while preserving progress and ownership. |
-| **pr-walkthrough** | Generate a self-contained static interactive 4-view D3 walkthrough of a pull request for orientation. |
+| **orchestrate** | Orchestrate complex work from kickoff or mid-task in Pi using dynamic workflows, parallel sub-agents, and isolated worktrees. |
 | **prune-tests** | Delete or rewrite tests that guard no public behavior, plus any test-only production helpers. |
 | **reflect** | Mine the active conversation for durable learnings and route approved changes into skill edits, description tuning, or structural backlog items. |
 | **scandinavian-design** | Apply a neutral black-and-white Scandinavian UI system with restrained typography, purposeful imagery, and Playwright verification scripts. |

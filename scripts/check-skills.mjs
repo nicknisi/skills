@@ -12,13 +12,12 @@ const MAX_MODEL_INVOKED_DESC = 450;
 
 const FOSSIL_PATTERNS = [
   { re: /\$\{CLAUDE_PLUGIN_ROOT\}/, label: '${CLAUDE_PLUGIN_ROOT}' },
-  { re: /\.agents\/skills\/pr-walkthrough\//, label: '.agents/skills/pr-walkthrough/' },
   { re: /\bcall the Skill tool\b/i, label: 'call the Skill tool' },
   { re: /\busing WebFetch\b/, label: 'using WebFetch' },
   { re: /\bdemos\/sites\.json\b/, label: 'demos/sites.json' },
-  { re: /\bbrandalf\b/i, label: 'brandalf' },
   { re: /hitl-loop\.template\.sh/, label: 'hitl-loop.template.sh' },
   { re: /\.\.\/grill\/SKILL\.md/, label: '../grill/SKILL.md (directory is grilling/)' },
+  { re: /\/skill:orc\b/, label: '/skill:orc (renamed to orchestrate)' },
   { re: /\bshow-me-your-work\b/, label: 'show-me-your-work' },
   { re: /\btighten-prose\b/, label: 'tighten-prose' },
 ];

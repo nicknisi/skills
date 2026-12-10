@@ -127,4 +127,4 @@ User invokes with a map (URL or number). A ticket is **optional**: without one, 
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
 
-Once the frontier is empty and the way is clear, hand the finished map off to implementation (or `/skill:orc` in Pi for parallel execution).
+Once the frontier is empty and the way is clear, hand the finished map off to implementation (or `/skill:orchestrate` in Pi for parallel execution).
