@@ -23,7 +23,7 @@ Skills live in the agent's context and are selected automatically based on the u
 | **domain-modeling** | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a `CONTEXT.md`, or recording an ADR. |
 | **eli5** | Explain a topic to a complete novice using an HTML artifact with big pictures and few words. Triggered by "eli5" or "explain like I'm 5." |
 | **explain-this** | Explain any digital artifact — paper, PDF, article, or codebase — so the person actually understands it, not just skims. Uses comprehension quizzes and spaced repetition. |
-| **grill** | Grill the user relentlessly about a plan, decision, or idea. Stress-test thinking by surfacing hidden assumptions and arguing for the simplest version. |
+| **grilling** | Grill the user relentlessly about a plan, decision, or idea. Stress-test thinking by surfacing hidden assumptions and arguing for the simplest version. |
 | **llms-visibility** | Make websites, docs, blogs, or landing pages visible and readable to LLMs and AI agents. Covers `llms.txt`, Markdown content negotiation, `Link` headers, and `Content-Signal` in `robots.txt`. |
 | **research** | Investigate a question against high-trust primary sources and capture findings as a Markdown file in the repo. Delegated to background agents when legwork is needed. |
 | **scandinavian-design** | Apply a refined Scandinavian visual system with a neutral black-and-white foundation, restrained sans-serif typography, purposeful product imagery, generous spacing, and clear page choreography. |
@@ -69,13 +69,19 @@ description: '<one-line description including trigger conditions>'
 
 ## Usage
 
-These skills are designed for [pi](https://pi.dev), a coding agent harness that supports skill-based context injection. To use them:
+These skills are packaged for [pi](https://pi.dev). Install the repo directly as a Pi package:
 
-1. Clone or symlink this repo into your pi skills directory
-2. Reference skills by name in your pi configuration
-3. The agent will automatically select the appropriate skill based on your request
+```bash
+pi install git:github.com/nicknisi/skills
+```
 
-Some skills are also compatible with Claude Code's skill system.
+Installing via `pi install` registers all skills from `package.json` and installs shared Node dependencies (`playwright-core`) automatically.
+
+- **Choose which skills load:** run `pi config` (or add a `skills` filter array to the package entry in `~/.pi/agent/settings.json`).
+- **Update later:** run `pi update git:github.com/nicknisi/skills` (or `pi update --extensions`).
+- **Try without installing:** run `pi -e git:github.com/nicknisi/skills`.
+
+Some skills are also compatible with Claude Code's skill system. If you use them outside Pi, clone the repo into your skills directory and run `npm install` at the repo root for skills that use `playwright-core`.
 
 ## Adding a skill
 

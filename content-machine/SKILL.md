@@ -188,7 +188,7 @@ let Nick decide whether it deserves more.
 
 ```bash
 node scripts/slopcheck.ts \
-  --corpus '/Users/nicknisi/Developer/nicknisi.com/src/content/posts/*.md*' \
+  --corpus 'path/to/posts/*.md*' \
   --draft path/to/draft.mdx \
   --source path/to/working-file.md \
   --check-links

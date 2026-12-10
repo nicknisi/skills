@@ -1,6 +1,9 @@
 {
   "name": "nicknisi-skills",
   "private": true,
+  "dependencies": {
+    "playwright-core": "^1.62.1"
+  },
   "pi": {
     "skills": ["./*/SKILL.md"]
   }
