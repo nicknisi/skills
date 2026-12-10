@@ -4,6 +4,7 @@
 // Zero dependencies. Runs under both `bun sm2.ts` and `node sm2.ts` (Node 22+
 // native type-stripping). Erasable TypeScript syntax only.
 
+import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
@@ -15,8 +16,8 @@ import * as process from "node:process";
 
 type GradeResult = "hit" | "partial" | "miss";
 type Mode = "inline" | "review";
-type CardType = "recall" | "transfer" | "explain-back";
-type Status = "active" | "retired" | "suspended";
+type CardType = "recall" | "transfer" | "explain-back" | "defense";
+type Status = "active" | "retired" | "suspended" | "stale";
 
 interface Artifact {
   title: string;
@@ -38,6 +39,21 @@ interface HistoryEntry {
   mode: Mode;
 }
 
+// Where a defense card's answer lives in code: line ranges at a fixed commit.
+interface Anchor {
+  path: string;
+  start: number;
+  end: number;
+  lines?: string[]; // filled by `add`: the anchored lines at `commit`
+}
+
+interface Defense {
+  repo: string; // absolute path to a local clone
+  commit: string; // the commit the anchors' line numbers refer to
+  anchors: Anchor[];
+  seen?: boolean; // set once every anchor has been found on the stale ref
+}
+
 interface Card {
   id: string;
   artifact: Artifact;
@@ -48,6 +64,7 @@ interface Card {
   state: CardState;
   history: HistoryEntry[];
   status: Status;
+  defense?: Defense;
 }
 
 interface Signal {
@@ -70,10 +87,15 @@ const TAG_VOCAB: string[] = [
   "derivation",
   "transfer",
   "big-picture",
+  // defense cards (whiteboard skill): Mitchell Hashimoto's four question types
+  "decision",
+  "adversary",
+  "data",
+  "failure",
 ];
 const RESULTS: string[] = ["hit", "partial", "miss"];
 const MODES: string[] = ["inline", "review"];
-const CARD_TYPES: string[] = ["recall", "transfer", "explain-back"];
+const CARD_TYPES: string[] = ["recall", "transfer", "explain-back", "defense"];
 
 const USAGE = `explain-this sm2 — SM-2 spaced-repetition scheduling
 
@@ -83,6 +105,9 @@ Usage:
                                              Grade a card, reschedule, log a signal
   sm2.ts add                                 Read one card JSON from stdin and store it
   sm2.ts stats                               Print counts as JSON
+  sm2.ts stale [--ref REF]                   Mark defense cards stale when their anchored
+                                             code no longer appears on REF (default
+                                             origin/HEAD); prints each newly stale card
   sm2.ts --help                              Show this help
 
 Data directory: $EXPLAIN_THIS_HOME or ~/.explain-this
@@ -362,9 +387,10 @@ function cmdAdd(): void {
   }
   if (!Array.isArray(obj.tags)) fail("add: tags must be an array");
   if (typeof obj.type !== "string" || !CARD_TYPES.includes(obj.type)) {
-    fail(`add: invalid type: ${String(obj.type)} (recall|transfer|explain-back)`);
+    fail(`add: invalid type: ${String(obj.type)} (recall|transfer|explain-back|defense)`);
   }
   warnUnknownTags(obj.tags);
+  if (obj.type === "defense") prepareDefense(obj.defense);
 
   const cards = readCards();
   if (cards.some((c) => c.id === obj.id)) fail(`add: duplicate id: ${obj.id}`);
@@ -387,6 +413,7 @@ function cmdAdd(): void {
     history: Array.isArray(obj.history) ? (obj.history as HistoryEntry[]) : [],
     status: typeof obj.status === "string" ? (obj.status as Status) : "active",
   };
+  if (obj.defense) card.defense = obj.defense;
 
   cards.push(card);
   writeCardsAtomic(cards);
@@ -400,11 +427,13 @@ function cmdStats(rest: string[]): void {
   let active = 0;
   let retired = 0;
   let suspended = 0;
+  let stale = 0;
   let dueToday = 0;
   for (const c of cards) {
     if (c.status === "active") active++;
     else if (c.status === "retired") retired++;
     else if (c.status === "suspended") suspended++;
+    else if (c.status === "stale") stale++;
     if (c.status === "active" && c.state && c.state.due <= t) dueToday++;
   }
   process.stdout.write(
@@ -413,9 +442,109 @@ function cmdStats(rest: string[]): void {
       active,
       retired,
       suspended,
+      stale,
       due_today: dueToday,
     }) + "\n",
   );
+}
+
+function git(repo: string, args: string[]): { ok: boolean; out: string; err: string } {
+  const r = spawnSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const err = (r.stderr || r.error?.message || "git failed").trim().split("\n")[0];
+  return { ok: r.status === 0, out: r.stdout ?? "", err };
+}
+
+// Validates a defense card and snapshots each anchor's lines at its commit, so
+// staleness is judged by content: line numbers shift and squash merges drop
+// the commit, but the code the answer depends on either survives or doesn't.
+function prepareDefense(d: unknown): void {
+  const def = d as Partial<Defense> | undefined;
+  if (!def || typeof def !== "object") fail("add: defense cards need a defense object");
+  if (typeof def.repo !== "string" || !path.isAbsolute(def.repo)) {
+    fail("add: defense.repo must be an absolute path");
+  }
+  if (typeof def.commit !== "string" || def.commit === "") fail("add: defense.commit is required");
+  if (!Array.isArray(def.anchors) || def.anchors.length === 0) {
+    fail("add: defense.anchors must be a non-empty array");
+  }
+  for (const a of def.anchors) {
+    if (
+      !a ||
+      typeof a.path !== "string" ||
+      !Number.isInteger(a.start) ||
+      !Number.isInteger(a.end) ||
+      a.start < 1 ||
+      a.end < a.start
+    ) {
+      fail(`add: bad anchor: ${JSON.stringify(a)} (need path, 1 <= start <= end)`);
+    }
+    const file = git(def.repo, ["show", `${def.commit}:${a.path}`]);
+    if (!file.ok) fail(`add: can't read ${a.path} at ${def.commit}: ${file.err}`);
+    const lines = file.out.split("\n");
+    if (a.end > lines.length) fail(`add: anchor ${a.path}:${a.start}-${a.end} is past the end of the file`);
+    a.lines = lines.slice(a.start - 1, a.end);
+  }
+}
+
+// Whether `block` appears as consecutive lines of `text`, ignoring indentation.
+function containsBlock(text: string, block: string[]): boolean {
+  const hay = text.split("\n").map((l) => l.trim());
+  const needle = block.map((l) => l.trim());
+  for (let i = 0; i + needle.length <= hay.length; i++) {
+    if (needle.every((l, k) => hay[i + k] === l)) return true;
+  }
+  return false;
+}
+
+function cmdStale(rest: string[]): void {
+  const parsed = parseArgs(rest, ["--ref"]);
+  if (parsed.error) fail(parsed.error);
+  if (parsed.pos.length > 0) fail(`unexpected argument: ${parsed.pos[0]}`);
+  const ref = parsed.flags["--ref"] ?? "origin/HEAD";
+
+  const cards = readCards();
+  const newlyStale: Card[] = [];
+  let changed = false;
+  for (const card of cards) {
+    const d = card.defense;
+    if (card.type !== "defense" || !d) continue;
+    // Retired cards count too: you knew the old code, not the new one.
+    if (card.status !== "active" && card.status !== "retired") continue;
+
+    if (!git(d.repo, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).ok) {
+      warn(`stale: skipping ${card.id}: can't resolve ${ref} in ${d.repo}`);
+      continue;
+    }
+    let stale = false;
+    let pending = false;
+    for (const a of d.anchors) {
+      const file = git(d.repo, ["show", `${ref}:${a.path}`]);
+      if (!file.ok) {
+        // Before the work lands on ref the file may not exist there yet; once
+        // it has been seen there, a missing file means it was moved or deleted.
+        if (d.seen) stale = true;
+        else pending = true;
+        break;
+      }
+      if (!containsBlock(file.out, a.lines ?? [])) {
+        stale = true;
+        break;
+      }
+    }
+    if (stale) {
+      card.status = "stale";
+      newlyStale.push(card);
+      changed = true;
+    } else if (pending) {
+      warn(`stale: skipping ${card.id}: its files are not on ${ref} yet`);
+    } else if (!d.seen) {
+      d.seen = true;
+      changed = true;
+    }
+  }
+
+  if (changed) writeCardsAtomic(cards);
+  for (const c of newlyStale) process.stdout.write(JSON.stringify(c) + "\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -445,8 +574,11 @@ function main(): void {
     case "stats":
       cmdStats(rest);
       break;
+    case "stale":
+      cmdStale(rest);
+      break;
     default:
-      fail(`unknown command: ${cmd} (due|grade|add|stats)`);
+      fail(`unknown command: ${cmd} (due|grade|add|stats|stale)`);
   }
 }
 

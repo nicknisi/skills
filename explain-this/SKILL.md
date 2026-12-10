@@ -9,7 +9,8 @@ description: >
   is this really saying, break this down, review my cards, explain-this review,
   explain-this interview. NOT FOR: plain summarization when the user only wants
   a TL;DR, writing new content, reviewing code for defects, explaining a diff
-  or PR, or quizzing on work just completed.
+  or PR, or quizzing on work just completed (the whiteboard skill does that,
+  and its defense cards land in this deck).
 disable-model-invocation: true
 ---
 

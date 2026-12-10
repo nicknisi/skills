@@ -35,6 +35,11 @@ const TAG_VOCAB: string[] = [
   "derivation",
   "transfer",
   "big-picture",
+  // defense cards (whiteboard skill); keep in sync with sm2.ts
+  "decision",
+  "adversary",
+  "data",
+  "failure",
 ];
 // "skip" is loggable (chronic skipping is measurable) but weighs nothing in scan/heal.
 const RESULTS: string[] = ["hit", "partial", "miss", "skip"];

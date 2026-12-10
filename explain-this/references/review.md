@@ -37,6 +37,7 @@ per artifact so the deck grows linearly with reading.
 
 ```
 explain-this review
+  → scripts/sm2.ts stale          (only when the deck has defense cards)
   → scripts/sm2.ts due            (due cards, most overdue first, cap 8)
   → per card:
       ask the question → user answers in FREE TEXT
@@ -51,6 +52,12 @@ explain-this review
 
 Grading is always agent-side against the stored answer/rubric. Never
 self-graded — self-grading is generous and corrupts the evidence.
+
+**Defense cards** (`type: defense`) come from the `whiteboard` skill's cold
+defense of a shipped PR. Their answer is a rubric anchored to code. Ask them
+cold, and grade them by `../../whiteboard/references/defend.md` (Grade).
+`sm2.ts stale` flags the ones whose anchored code has changed since; rebuild
+those by that file's "Stale cards" section before asking.
 
 ## The evidence loop (adaptation)
 
