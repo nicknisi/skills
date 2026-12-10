@@ -1,6 +1,6 @@
 ---
 name: content-machine
-description: Turn Nick Nisi's raw material into content drafts in his voice — blog posts and conference talks, primarily. Use when the user says "write a post," "draft a talk," "write about [topic]," "turn my notes into writing," or provides scattered ideas that need shaping — or when he asks "what should I write about?" / "any content ideas in my recent work?" (idea sourcing). Produces a deliberately flat draft with sourced facts and tagged gaps — never a finished post.
+description: Turn Nick Nisi's raw notes, logs, and interview answers into flat, provenance-tracked blog and conference talk drafts in his voice, or source post ideas from recent work.
 disable-model-invocation: true
 ---
 
@@ -100,20 +100,13 @@ Non-negotiables, whatever the protocol says:
 - If he declines to be interviewed, the post ships with `[NICK: ...]` markers
   where his inner life would go. That is a correct outcome, not a failure.
 
-### 4. Read the corpus, not a description of it
+### 4. Load the `voice` skill and read the corpus
 
-Read 2–3 recent posts from `src/content/posts/` in full — most recent first, plus
+Read [`../voice/SKILL.md`](../voice/SKILL.md) along with its `references/voice-tone.md` and `references/content-lessons.md`. `voice` is the single source of truth for Nick's stance, paragraph cadence, punctuation, measured ceilings, prohibitions, and logged lessons (a draft that repeats a logged lesson fails even if every gate passes). Apply its **long-form drafts** register for posts and talks, or its **social and launch posts** register for release promo copy.
+
+Then read 2–3 recent posts from `src/content/posts/` in full — most recent first, plus
 any on a similar topic. Write connective prose consistent with **those**, not with
 a summary of them.
-
-Then read `references/voice-tone.md`, which is now a list of **ceilings and
-prohibitions**, not features to hit. Requesting a feature makes a model execute it
-every time it applies; that's what produced eight aphorisms in an eight-section
-post. Only constraints are safe to state.
-
-Last, read `references/content-lessons.md`. Lessons are constraints in the same
-category as the voice ceilings — a draft that repeats a logged lesson is a
-failed draft even if every gate passes.
 
 ### 5. Structure from the material
 
@@ -169,17 +162,14 @@ also the entire anti-detection strategy: provenance classifiers are invariant to
 rearranging Nick's words and reliably flag composed prose however it's styled
 (see "What detectors actually measure" below).
 
-Hard rules while drafting:
+Hard provenance rules while drafting (all voice ceilings, cadence, punctuation, and style prohibitions come from [`../voice/SKILL.md`](../voice/SKILL.md)):
 
 | Rule | Why |
 | ---- | --- |
 | Every mental-state sentence is a verbatim quote from step 3, or a `[NICK: what were you actually thinking here?]` marker | The core failure. Untagged invented interiority is an automatic fail. |
 | Prefer Nick's verbatim words over generated prose wherever they cover the ground | The draft is an arrangement, not a composition |
-| Sections end on information — a fact, a number, a command, or just stop | Eight aphoristic endings is the template's silhouette |
 | Every number traces to a source | "Twelve minutes of curiosity" was invented precision that narrativizes a life |
 | High-risk claims — numbers with units, versions, quotes, attributions — carry `[source: ...]` or a link in the sentence | slopcheck flags the gaps; cite from the working file or cut the sentence |
-| One sustained metaphor per post, maximum | A metaphor recurring across 3+ sections is a framework fingerprint |
-| No narrator stage directions | "Now watch what happened next" is Nick emceeing a post he'd never emcee |
 
 Where you'd reach for a rhetorical flourish, write the plain sentence instead and
 let Nick decide whether it deserves more.
@@ -200,9 +190,7 @@ looks different from one that never considered it.
 
 The gate's job is to produce Nick's rewrite list, not to certify the draft. It
 quotes the offending lines with line numbers — fix those exact spots rather than
-rewriting blind. Before running it, re-read the draft **from the file**, not from
-your memory of writing it. Memory holds the version you intended; the file holds
-the one you wrote.
+rewriting blind.
 
 Three sections are absolute gates, not corpus-scored metrics:
 
@@ -216,13 +204,8 @@ Three sections are absolute gates, not corpus-scored metrics:
 The script exits non-zero while any of these have entries. A structurally clean
 draft with unconfirmed claims is not a passing draft.
 
-Two drills after the gate is clean:
-
-1. Delete the last paragraph and re-read. If the post got better, keep the
-   deletion — summary endings usually add nothing.
-2. Ask "what makes this obviously AI-generated?" and fix whatever answers. If
-   the answer is "nothing," ask again — a first draft that survives untouched
-   almost never happens.
+One check after the gate is clean: delete the last paragraph and re-read. If the
+post got better, keep the deletion — summary endings usually add nothing.
 
 ### What detectors actually measure
 
@@ -248,11 +231,10 @@ every sentence verbatim/adapted/generated and lists the longest generated runs.
 Those runs are the spans only Nick's own typing can fix — they go in the
 handoff as retype targets, not as rewrite targets for you.
 
-Vocabulary checks (the `tighten-prose` and `unslop` skills) run last and matter
-least. They scan for 2024-era tells like "delve" and "leverage" and will pass a
-maximally slop-shaped draft — they did exactly that on the post that caused this
-rewrite. One exception to their rules: unslop's absolute punctuation bans ("no
-em dashes, ever") don't apply here. The corpus is the authority — Nick uses em
+Vocabulary tell-scanners matter least. They scan for 2024-era tells like "delve"
+and "leverage" and will pass a maximally slop-shaped draft — they did exactly
+that on the post that caused this rewrite. Absolute punctuation bans ("no em
+dashes, ever") also don't apply here. The corpus is the authority — Nick uses em
 dashes at a measured rate, and slopcheck flags suppression below that rate as
 readily as excess. Match his rate; don't zero the character.
 
@@ -268,12 +250,11 @@ Deliver:
 6. The working file — the claim → source ledger the draft was built from
 
 Then ask Nick exactly one feedback question: **"Anything the draft got wrong
-that I should never do again?"** If he answers, append the lesson to
-`references/content-lessons.md` (entry format at the top of that file). If he
-declines, append nothing. Never auto-derive lessons from slopcheck output — the
-gate feeds back through its own channel. Before appending, check the file and
-`voice-tone.md`: if the lesson restates an existing constraint, sharpen the
-existing entry in place instead of duplicating it.
+that I should never do again?"** If he answers, log the lesson through the
+`voice` skill (`../voice/references/content-lessons.md`, sharpening
+`../voice/references/voice-tone.md` in place if it already covers the rule). If
+he declines, append nothing. Never auto-derive lessons from slopcheck output —
+the gate feeds back through its own channel.
 
 **Do not publish a post whose first-person sentences Nick has not read and
 approved.** He isn't the editor of this artifact. He's the only source for half of
@@ -304,10 +285,9 @@ See `references/post-template.md` for frontmatter schema and file conventions.
 
 ## Bundled Resources
 
+- [`../voice/SKILL.md`](../voice/SKILL.md) — single source of truth for Nick's voice (owns `voice-tone.md` ceilings/prohibitions and `content-lessons.md` feedback log)
 - `references/interview.md` — research-brief format and interview protocol (stances, pushback, stop rule)
-- `references/voice-tone.md` — ceilings and prohibitions, with measured rates from his corpus
-- `references/content-lessons.md` — append-only lessons from Nick's hand-off feedback; read at draft time
 - `references/idea-vault.md` — unpicked post ideas from idea-sourcing runs
-- `references/post-template.md` — frontmatter schema and structural skeleton
+- `references/post-template.md` — frontmatter schema and file conventions
 - `references/frameworks.md` — diagnostic vocabulary for critiquing a finished draft
 - `scripts/slopcheck.ts` — corpus-calibrated structural detector, provenance gates (unsourced claims + interiority + verbatim fraction via `--source`), and link checker (Node 24+, no dependencies)

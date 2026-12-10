@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Mitchell Hashimoto's [whiteboard defense](https://x.com/mitchellh/status/2100249348345057389): for any customer-facing system you ship, you can explain how it works and defend your decisions with the code closed. He asks four questions: why X instead of Y, what happens if this actor behaves maliciously, what data structure you used and why, and where it fails. He later added that the real defense happens in person with no devices.
 
-This skill gets the user ready for that. It keeps the design small enough to draw, keeps the user making every architecture call in their own words, and checks with a cold defense before the PR that it stuck.
+This skill gets the user ready for that. It keeps the design small enough to draw, keeps the user making every architecture call in their own words, and checks with a cold defense before the PR that it stuck. Unlike `grilling`, checkpoints lay out options without recommendations before the user decides.
 
 ## State
 
@@ -16,7 +16,7 @@ All state lives under `EXPLAIN_THIS_HOME` (default `~/.explain-this/`), shared w
 
 - **`<work>`** is `<owner>-<repo>/<branch>`, with any `/` in the branch name replaced by `-`.
 - **`<title>`** is `<owner>/<repo>#<n> <PR title>`, or `<owner>/<repo>@<branch> <the board's heading>` before a PR exists.
-- **`<scripts>`** is the absolute path of `../explain-this/scripts`, resolved from this skill's directory. Run its scripts with `node`.
+- **`<scripts>`** is the absolute path of `../explain-this/scripts` (sibling dependency on the `explain-this` skill for `sm2.ts` and `scan-signals.ts`), resolved from this skill's directory. Run its scripts with `node`.
 
 Where things live:
 
@@ -34,7 +34,7 @@ Where things live:
 
 Customer-facing is the default. The work is a **PoC** when the user, the PR title, or its labels say spike, PoC, demo, or experiment. Branch names are not evidence: a spike-named base branch can carry customer-facing work. Work rebuilt from a spike is customer-facing.
 
-State the call in one line ("Customer-facing: board and defense apply" or "PoC: no board, no defense") and wait for the user's reply. Done when the user confirms the call or corrects it. For a PoC, stop here.
+State the call in one line ("Customer-facing: board and defense apply" or "PoC: no board, no defense"). If PoC signals are present or scope is ambiguous, pause for the user to confirm or override (and for a PoC, stop here). Otherwise — on a clear customer-facing task — proceed directly to step 2 (or step 4 for `defend`) so the user can correct the call in their next reply without an extra confirmation round-trip.
 
 ## 2. Draw the board
 

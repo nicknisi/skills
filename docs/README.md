@@ -1,71 +1,95 @@
 # Skills
 
-A collection of [pi](https://pi.dev) and Claude Code skills — drop-in expertise modules that shape how an agent handles specific kinds of requests. Each skill is a self-contained directory with a `SKILL.md` file that defines its trigger conditions, workflow, and constraints.
+A collection of [pi](https://pi.dev) and Claude Code skills: modular guidance and deterministic helpers for specific kinds of work. Each skill lives in its own directory with a `SKILL.md` file plus any sibling references, templates, workflows, or scripts it needs.
 
 ## What is a skill?
 
-A skill is a markdown file that tells the agent:
+A skill defines:
 
-- **When to activate** — trigger phrases, user intent patterns, or request types
-- **What to do** — the workflow, steps, or process to follow
-- **What not to do** — boundaries, anti-patterns, or things to refuse
-- **How to output** — format, style, or quality standards
+- **Invocation mode**: either **model-invoked** (keeps a short `description` in always-loaded context so the agent can trigger it autonomously) or **user-invoked** (`disable-model-invocation: true`, paying zero ambient context load and invoked explicitly via `/skill:<name>`).
+- **Goals, invariants, and completion criteria**: domain knowledge, quality bars, and verifiable "done" conditions that the model would not know on its own.
+- **Progressive disclosure**: concise top-level instructions pointing to sibling `references/` files loaded only on branches that need them.
+- **Deterministic helpers** (when useful): scripts in `scripts/` that handle repeatable parsing, validation, model checking, or rendering so the model focuses on judgment.
 
-Skills live in the agent's context and are selected automatically based on the user's request. They are not plugins or code — they are structured prompts that govern behavior.
+See [`writing-for-agents/SKILL.md`](../writing-for-agents/SKILL.md) and [`writing-for-agents/SKILL-MECHANICS.md`](../writing-for-agents/SKILL-MECHANICS.md) for the repo's authoring principles.
 
 ## Skill catalog
 
+### Model-invoked (7)
+
+Always visible to the agent so it can reach them autonomously when relevant.
+
 | Skill | Description |
 |-------|-------------|
-| **brainrot** | Turn any topic, doc, or wall of text into "sludge content": a phone-shaped (9:16) page with a narrated ELI5 lesson (neural TTS via OpenAI or ElevenLabs with word-synced captions, browser voice fallback) on top and Minecraft-style 3D parkour underneath, synced to the lesson (new biome per beat, a stunt on each beat's key phrase). One click exports the whole lesson as a 1080×1920 MP4 for posting. Triggered by "brainrot," "sludge," "subway surfers," "I can't focus on this," "read this to me." |
-| **content-machine** | Turn Nick Nisi's raw material into a blog post draft in his voice. Use when the user says "write a blog post," "draft a post," "write about [topic]," "turn my notes into a blog post," or provides scattered ideas that need shaping. Produces a deliberately flat draft with sourced facts and tagged gaps — never a finished post. |
-| **diagnosing-bugs** | Diagnosis loop for hard bugs and performance regressions. Systematic root-cause analysis when something is broken, throwing, failing, or slow. |
-| **domain-modeling** | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a `CONTEXT.md`, or recording an ADR. |
-| **eli5** | Explain a topic to a complete novice using an HTML artifact with big pictures and few words. Triggered by "eli5" or "explain like I'm 5." |
-| **explain-this** | Explain any digital artifact — paper, PDF, article, or codebase — so the person actually understands it, not just skims. Uses comprehension quizzes and spaced repetition. |
-| **grilling** | Grill the user relentlessly about a plan, decision, or idea. Stress-test thinking by surfacing hidden assumptions and arguing for the simplest version. |
-| **llms-visibility** | Make websites, docs, blogs, or landing pages visible and readable to LLMs and AI agents. Covers `llms.txt`, Markdown content negotiation, `Link` headers, and `Content-Signal` in `robots.txt`. |
-| **research** | Investigate a question against high-trust primary sources and capture findings as a Markdown file in the repo. Delegated to background agents when legwork is needed. |
-| **scandinavian-design** | Apply a refined Scandinavian visual system with a neutral black-and-white foundation, restrained sans-serif typography, purposeful product imagery, generous spacing, and clear page choreography. |
-| **show-me** | Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts. |
-| **triage** | Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs. |
-| **unslop** | Cut AI tells from any writing. Scans prose for statistically overrepresented AI writing patterns and rewrites flagged sections. |
-| **wayfinder** | Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on the issue tracker, and resolve them one at a time until the way to the destination is clear. |
-| **wizard** | Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, or walking an unfamiliar third-party dashboard. |
+| **diagnosing-bugs** | Diagnosis loop for hard bugs and performance regressions: build a tight, red-capable repro before hypothesizing. |
+| **domain-modeling** | Build and sharpen a project's domain model, maintain a glossary-only `CONTEXT.md`, and record lightweight ADRs. |
+| **link-reader** | Fetch readable content from non-YouTube URLs: proxy APIs for X/Twitter and Reddit, markdown-first fallback for general web pages. |
+| **merge-risk** | Five-dimension PR merge-risk rubric (Alignment, Impact, Verification, Rollback cost, Error detection). |
+| **voice** | Rewrite any text (email, Slack, PR, docs, notes, social post, or draft) in Nick Nisi's voice, owning the shared voice ceilings and lessons references. |
+| **writing-for-agents** | Reference for authoring skills, `AGENTS.md` / `CLAUDE.md`, and agent-consumed docs. |
+| **youtube-notes** | Pull YouTube captions and metadata into chapter-aligned notes with clickable timestamps. |
+
+### User-invoked (22)
+
+Set `disable-model-invocation: true` to stay out of always-loaded context; invoke explicitly with `/skill:<name>`.
+
+| Skill | Description |
+|-------|-------------|
+| **ai-news** | Fetch and curate the last 24 hours of Nick's X/Twitter AI list into an animated HTML artifact. |
+| **brag** | Turn the current project codebase into a short, polished Hyperframes launch video. |
+| **brainrot** | Turn any topic or dense document into a 9:16 narrated lesson with word-synced captions (neural TTS + browser fallback) and synced 3D parkour. |
+| **content-machine** | Turn raw notes, logs, and interview answers into flat, provenance-tracked blog and talk drafts in Nick's voice, backed by `scripts/slopcheck.ts`. |
+| **create-verification-skill** | Generate a project-local verification skill and feature map that drives an app end-to-end. |
+| **eli5** | Explain a topic to a complete novice using a visual-first HTML artifact. |
+| **explain-this** | Explain a paper, PDF, article, or codebase for genuine understanding using a learner profile, quizzes, and SM-2 spaced repetition. |
+| **fresh-eyes** | One-off first-time-user UX QA: five isolated Chrome personas walk a web app, rank friction, fix chosen issues, and replay to prove it. |
+| **grilling** | Stress-test a plan, decision, or idea through design-tree interviews with recommended answers. |
+| **llms-visibility** | Make websites, docs, and blogs readable to LLMs and coding agents via `llms.txt`, `.md` routes, `Accept: text/markdown`, `Link` headers, and `Content-Signal`. |
+| **orchestrate** | Orchestrate complex work from kickoff or mid-task in Pi using dynamic workflows, parallel sub-agents, and isolated worktrees. |
+| **prune-tests** | Delete or rewrite tests that guard no public behavior, plus any test-only production helpers. |
+| **reflect** | Mine the active conversation for durable learnings and route approved changes into skill edits, description tuning, or structural backlog items. |
+| **scandinavian-design** | Apply a neutral black-and-white Scandinavian UI system with restrained typography, purposeful imagery, and Playwright verification scripts. |
+| **show-me** | Explain the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts. |
+| **skill-distill** | Distill a successful coding-agent session into an iteratively tested skill for an open-weight student model and harness. |
+| **statechart** | Check a TLA+ state model with TLC and draw it as a Mermaid statechart showing shortest paths to invariant violations. |
+| **thermo-nuclear-code-review** | Strict structural maintainability review focused on "code judo" simplifications, 1,000-line file limits, and architectural cleanliness. |
+| **triage** | Move issues and external PRs through a triage state machine, verify claims, grill if needed, and write durable agent briefs. |
+| **wayfinder** | Plan multi-session ambiguous work as a shared issue-tracker map of decision tickets resolved one at a time. |
+| **whiteboard** | Keep customer-facing engineering work small enough to draw before coding and defend cold before opening a PR. |
+| **wizard** | Generate an interactive bash wizard guiding a human through manual provisioning, credentials, or migration steps. |
 
 ## Structure
 
 ```
 skills/
 ├── <skill-name>/
-│   └── SKILL.md          # Required. The skill definition.
-│   └── (other files)     # Optional. Scripts, references, templates.
+│   ├── SKILL.md          # Required. Frontmatter `name` must match `<skill-name>`.
+│   ├── references/       # Optional. Branch-specific material loaded on demand.
+│   └── scripts/          # Optional. Deterministic helpers and validators.
+└── scripts/
+    └── check-skills.mjs  # Repo hygiene check (`npm run check`).
 ```
 
-Each `SKILL.md` follows this convention:
+A minimal `SKILL.md` leads with goals, invariants, and verifiable completion criteria rather than rigid step-by-step choreography:
 
 ```markdown
 ---
-name: <short-name>
-description: '<one-line description including trigger conditions>'
+name: <skill-name>
+description: One-line summary of what the skill does.
+disable-model-invocation: true
 ---
 
 # <Title>
 
-## Workflow
+State the goal, key invariants, and what only the author knows (audience, quality bar, edge cases).
 
-### 1. <Step name>
+## Completion criteria
 
-<Instructions>
-
-## Anti-patterns: do NOT implement
-
-- **<Pattern>** — <Why to refuse it>
-
-## Tradeoffs to confirm before shipping
-
-- **<Decision>** — <What to ask the user>
+- Concrete, checkable conditions that tell the agent the work is done.
+- Link sibling reference files (`references/...`) for branch-specific detail.
 ```
+
+Omit `disable-model-invocation: true` only when the agent genuinely needs to trigger the skill autonomously, and keep model-invoked descriptions concise (~150-250 chars, one trigger per distinct branch).
 
 ## Usage
 
@@ -85,15 +109,16 @@ Some skills are also compatible with Claude Code's skill system. If you use them
 
 ## Adding a skill
 
-1. Create a directory with a descriptive name
-2. Write a `SKILL.md` with clear frontmatter and structured instructions
-3. Test it with real requests before committing
-4. Keep it focused — one skill, one responsibility
+1. Read [`writing-for-agents/SKILL.md`](../writing-for-agents/SKILL.md) and [`writing-for-agents/SKILL-MECHANICS.md`](../writing-for-agents/SKILL-MECHANICS.md).
+2. Create `<skill-name>/SKILL.md` with matching frontmatter `name` (default to `disable-model-invocation: true` unless autonomous invocation is needed).
+3. Add a row to the catalog above and run `npm run check`.
+4. Test the skill on real tasks before committing.
 
 ## Attribution
 
-Some skills are original; others are adapted from public skill repositories:
+Some skills are original; others are adapted from public repositories or upstream skills:
 
-- **llms-visibility** — adapted from [evilmartians/agent-skills](https://github.com/evilmartians/agent-skills)
+- **llms-visibility**: adapted from [evilmartians/agent-skills](https://github.com/evilmartians/agent-skills)
+- **skill-distill**: vendored/adapted per [`skill-distill/UPSTREAM.md`](../skill-distill/UPSTREAM.md)
 
-When adapting a skill, attribution is preserved in the skill file itself.
+When adapting a skill, attribution is preserved inside the skill directory itself.

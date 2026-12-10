@@ -1,6 +1,11 @@
 ---
 name: fresh-eyes
-description: Launch QA with first-time-user personas. Use when the user says "fresh-eyes", or wants a web app's first-run experience tested by simulated new users (impatient, skeptic, mobile on slow 3G, non-native speaker, breaker) in real browsers, with the friction ranked, fixed, and re-verified.
+description: >
+  One-off first-time-user UX QA for a running web app: five simulated new-user
+  personas test the first-run flow in real Chrome, rank friction by impact, fix
+  chosen issues, and replay to verify. Use for one-off first-run UX audits; use
+  create-verification-skill when you want a persistent repo verification harness.
+disable-model-invocation: true
 ---
 
 # Fresh eyes

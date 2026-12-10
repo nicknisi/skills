@@ -1,6 +1,6 @@
 ---
 name: scandinavian-design
-description: Apply a refined Scandinavian visual system with a neutral black-and-white foundation, restrained sans-serif typography, purposeful product imagery, generous spacing, clear page chapters, and minimal decoration. Use when the user invokes /scandinavian-design or requests a Nordic, monochrome, calm, spacious, restrained, or minimalist interface.
+description: Apply a refined Scandinavian visual system with a neutral black-and-white foundation, restrained typography, purposeful product imagery, generous spacing, and clear page chapters. Built for source-level redesigns, reviews, prototypes, and deep UI audits.
 disable-model-invocation: true
 ---
 
@@ -98,19 +98,7 @@ The rungs above assume ink on the canvas. Anything sitting on a tint — an alte
 
 Where the product's neutrals already have zero channel spread and enough rungs, leave them as they are. Re-expressing a working hex ramp in alpha is risk at no visual gain, and it can actively break inverted contexts, since the same token often paints text over dark media where alpha black would disappear.
 
-For dark-canvas products, invert the system with the same discipline: a near-black canvas such as `#0A0A0A` and white primary ink. The alpha values do not carry across unchanged. The same alpha buys more contrast on a dark canvas than on a light one — 64% white on `#0A0A0A` reaches 8.2:1 where 64% black on white reaches 6.7:1 — so reusing the light percentages makes supporting text and chrome louder rather than quieter, which is the opposite of the intent. Use roughly `rgb(255 255 255 / 56%)` for secondary ink and `rgb(255 255 255 / 36%)` for tertiary to match the hierarchy the light ladder produces. Borders are the exception and invert almost exactly, so `rgb(255 255 255 / 10–12%)` holds.
-
-The tertiary rung is a faithful translation of a rung that was never accessible on white either, so it belongs to glyphs, dividers, and genuinely optional text. The moment real content sits there — a date, a struck-through price, a caption — lift it. On a true near-black canvas around `#0A0A0A`, 46% reaches 4.66:1 and is enough. That figure is sensitive to how dark the canvas actually is: at `#1F1F1F` it falls to 4.53:1 with no margin, and by `#262626` it fails. Dark products routinely ship surfaces in that range, so above about `#1A1A1A` use 50% instead.
-
-Interaction fills do not invert one for one, because a light wash on a dark surround is a smaller perceptual step than a dark wash on a light one. Expect roughly one and a half times the light values: 9% for hover and 14% for pressed. Distinguish a resting *wash* from a resting *fill*. About 5% is right for a row or surface tint, but a button that must read as a control at rest needs roughly 9%, since 5% white on near-black moves the surface about twelve values out of 255 and does not read as filled at all.
-
-Alpha-black fills stop being available. A recessed well built from `rgb(0 0 0 / 25%)` is invisible on a near-black canvas, so a surface that needs to sit *below* the page has to go lighter than it — which is the opposite of the instinct.
-
-Correct ink before surfaces. Neutralizing the canvas first makes every remaining cast in the ink more obvious, not less, and the page looks worse in the middle of the job.
-
-Do not introduce tinted dark grays, and judge that by channel spread rather than by eye. Correct a cast at roughly eight points of spread or more, leave it below five, and treat the band between as a judgment call — correct it where doing so costs nothing. Spread is far more visible in light ink than in a dark surface, so the same absolute cast matters at the top of the ladder and not at the bottom: a canvas two or three points off neutral is invisible, while ink whose channels sit ten or more points apart reads distinctly cool next to white.
-
-Give the focus ring at least two pixels on a dark canvas, and never fewer than it already had. A hairline ring has no surrounding light field to register against, and the state color must stay whatever it was. Do not mix alpha-black and alpha-white neutrals within a single surface. A deliberately inverted surface — a light card on a dark page — is permitted and often useful, provided it carries its own consistent ladder throughout.
+For dark-canvas products, invert onto a near-black canvas (`#0A0A0A`) with white primary ink, but do not reuse light-mode alphas unchanged — white-on-black buys more contrast per percentage point, so use roughly `rgb(255 255 255 / 56%)` secondary ink, `rgb(255 255 255 / 36%)` tertiary (lifting to `46–50%` for readable metadata), `rgb(255 255 255 / 10–12%)` borders, `9%` hover / `14%` pressed fills, and a ≥ 2px focus ring. Never mix alpha-black and alpha-white within a single surface. For full asymmetric inversion math, recessed wells, ink-before-surfaces ordering, and dark tint-audit thresholds, read [references/dark-canvas.md](references/dark-canvas.md).
 
 Keep interface chrome, typography, dividers, and data visualization neutral by default. A chart you are designing is chrome and goes neutral; a chart inside a product screenshot is content, and where two series are distinguished by color, that color is the legend and neutralizing it destroys the encoding. Product photography, screenshots, video, and narrative imagery may use expressive color; contain that color inside the media rather than leaking it into surrounding chrome.
 
@@ -134,7 +122,7 @@ Volume decides the ambiguous cases, and the measure is coverage rather than a ra
 
 Alignment beats both count and coverage. One small mark repeated at the same horizontal position down a list stacks into a dotted rule the length of the page, and it reads as a line long before its area reads as saturation. Where a repeated *accent* shares an axis, judge it as a rule rather than as a dot.
 
-None of this reaches a brand mark or a signature datum color. The volume test governs merchandising fills and state colors, which lose their meaning when everything carries them. A signature mark does not: it is supposed to recur, and an argument that ends with "so we removed the thing the product is recognized by" has gone wrong somewhere earlier. When a rule and an identity collide, the identity wins and the rule needs the exception written down. Where a state color has stopped distinguishing anything, let the shape and the label carry it and take the hue out. Say that as a trade rather than a free removal, because something was being communicated before you took it.
+None of this reaches a brand mark or a signature datum color. The volume test governs merchandising fills and state colors, which lose their meaning when everything carries them. A signature mark does not: it is supposed to recur, and an argument that ends with "so we removed the thing the product is recognized by" has gone wrong somewhere earlier. When a restraint rule and product identity collide, identity wins. Where a state color has stopped distinguishing anything, let the shape and the label carry it and take the hue out. Say that as a trade rather than a free removal, because something was being communicated before you took it.
 
 Note that a promotional flash is settled by the paragraph above and never reaches this test: it encodes no state at any volume.
 
@@ -144,14 +132,14 @@ Sweep `border-color` alongside backgrounds and text. A design system's default o
 
 ## Typography
 
-Use one sans-serif family:
+Use one restrained typeface (sans-serif by default):
 
-1. Preserve an existing well-made sans-serif product typeface.
+1. Preserve an existing well-made product typeface — sans-serif or an established editorial serif voice.
 2. Use the platform system font for native interfaces.
 3. For the web, default to `Inter Variable`.
 4. If already licensed, `Scto Grotesk A` may provide a more distinctive Nordic character.
 
-Rule 1 is about quality and identity, not about serifs. A well-made serif that is a publication's typographic voice earns the same protection as a well-made grotesque, and replacing it needs the same argument of its own — stated out loud as a cost to brand voice. As written it is easy to read the rule as protecting sans faces only, which would mean a site with a beautiful grotesque keeps its typeface by rule while a site with a beautiful Cheltenham loses its typeface by rule, for no reason connected to either one working.
+Rule 1 is about quality and identity, not about serifs. A well-made serif that is a publication's typographic voice earns the same protection as a well-made grotesque, and replacing it needs the same argument of its own — stated out loud as a cost to brand voice.
 
 Rule 1 can also be satisfied by a family the page already owns but uses secondarily. Where a serif-led site also ships a well-made sans across its labels and controls, promoting that sans obeys the instruction while losing one less identity than importing a new family would. The difference between substituting the default web sans and promoting the product's own is the difference between a grayscale copy and a redesign.
 
@@ -159,16 +147,14 @@ Rule 3 applies only when rules 1 and 2 do not. Replacing a well-made product typ
 
 A second family can be an encoding rather than a mixed system. Where one section of a publication is distinguished from another by typeface, flattening the two erases a distinction the reader was using, exactly as neutralizing a two-series chart destroys its legend. Look for a redundant label before deciding it is safe to collapse.
 
-Do not introduce serif display type. Replace serif typography with the chosen sans-serif family unless the user explicitly asks to preserve it. Do not introduce a paid font without confirming it is licensed.
+Never introduce new serif display type. Replace an existing product typeface (including an established editorial serif) only when it lacks the weights or clarity the hierarchy requires — naming the brand-voice trade-off explicitly — and do not introduce a paid font without confirming it is licensed.
 
 - Body: 16–18px, weight 400, line-height 1.5–1.6
 - Labels and controls: weight 500
 - Headings: weight 500–600 and avoid 700–900, but only after checking which weights the family actually ships. CSS matching resolves an unavailable 500 down to 400 and an unavailable 600 back to 700, so restating a weight on a two-weight family can silently erase the only thing separating a title from its description. Where the available weights cannot express the target, keep the weight the page already uses.
 - Large headings: line-height 1.05–1.15 with slight negative tracking
 - Body copy: neutral tracking
-- Never use all-caps or forced uppercase text, including logos, labels, buttons, navigation, badges, and metadata. Use sentence case or natural title case. All-lowercase chrome is the same failure in the other direction, so correct lowercase navigation and control labels to sentence case as well. Both rules target styled casing: scope them to chrome, and leave titles, usernames, and running prose in the casing they shipped with. Where the capitals live in the markup rather than in CSS, leave them rather than applying a blanket transform that would corrupt adjacent strings. Check what the transform is doing before removing it: a `text-transform` sitting over a lowercase slug in the markup is *fixing* that markup, and clearing it produces the all-lowercase chrome this same rule forbids. Removing a transform also publishes whatever the markup happens to hold, which across a set of headings can be sentence case, all-lowercase, and shouted at once — so `text-transform: none` applied uniformly produces a page that reads as broken rather than restrained. Inspect the underlying strings before choosing one instruction for all of them.
-
-Where the markup itself shouts, `text-transform: lowercase` with `::first-letter { text-transform: uppercase }` recovers sentence case. It is safe only for a single-sentence string with no proper noun and no acronym: it corrupts "RVs" and "FPS", it reaches only the first sentence across a `<br>`, and it is unsafe over templated copy whose future values you cannot see. Where none of the options is clean, say so and choose the lesser damage rather than reporting the rule as satisfied.
+- Never use all-caps or forced uppercase text, including logos, labels, buttons, navigation, badges, and metadata. Use sentence case or natural title case. All-lowercase chrome is the same failure in the other direction, so correct lowercase navigation and control labels to sentence case as well. Both rules target styled casing: scope them to chrome, and leave titles, usernames, and running prose in the casing they shipped with. Where the capitals live in the markup rather than in CSS, fix the copy in source rather than applying a blanket CSS transform that would corrupt adjacent strings (for override-only mode without source access, see [websites.md](websites.md)). Check what the transform is doing before removing it: a `text-transform` sitting over a lowercase slug in the markup is *fixing* that markup, and clearing it produces the all-lowercase chrome this same rule forbids. Removing a transform also publishes whatever the markup happens to hold, which across a set of headings can be sentence case, all-lowercase, and shouted at once — so `text-transform: none` applied uniformly produces a page that reads as broken rather than restrained. Inspect the underlying strings before choosing one instruction for all of them.
 - Limit each screen to three or four clearly distinct text styles. This is written for editorial and marketing surfaces. A dense operational screen may legitimately need six, because a single row of data can consume four rungs — label, value, qualifier, and status — before any heading or story title exists. Count the rungs the data itself requires before treating the excess as a violation.
 - Create hierarchy primarily through size and whitespace, not many weights
 - Keep prose widths near 55–68 characters. Narrowing the measure on a figure-heavy page spends vertical height, so name that cost and move media into the freed horizontal space rather than letting it become dead gap.
@@ -232,18 +218,7 @@ Then check whether the container still earns its place. Flattening per-item colo
 
 A tinted gradient laid over media is usually doing two jobs. Removing its hue also removes the scrim holding the text above it legible, so keep the scrim in neutral and drop only the color.
 
-For commerce and product-detail pages:
-
-- Make the product media the dominant visual anchor.
-- On desktop, default to a large gallery on the left and a compact product and purchasing column on the right when the reading direction supports it.
-- Keep the product name, price, options, availability, and primary purchase action together. Look specifically for interruptions: a promo tile, a planner link, or a services module wedged between the price and the delivery check splits the buying path just as effectively as putting them in separate chapters, and is far more common. Nothing that is not name, price, options, availability, or the purchase action belongs between them.
-- Not every product has a variant control. Where there are no swatches or sizes, the options slot is filled by measurements, series, and catalog links, and those belong to the buying block rather than to the page around it.
-- Media dominance is vertical as well as horizontal. A purchasing column that runs twice the height of the gallery has usually accumulated a tail of services, loyalty, financing, and protection modules below the purchase action; demote the tail rather than widening the column.
-- When the purchase action is unavailable, the disabled control keeps its slot and states why at readable contrast — the reason you cannot buy something must never be the least legible text on the page. The live alternative, whether that is find similar, notify me, or change store, may carry the primary weight, because it is the only action the visitor can actually take.
-- Baseline-align prices. Commerce systems habitually superscript the currency and the cents at half size; setting the whole price at one size and weight is usually the highest-impact restraint available on the page.
-- Do not push the primary product image below a long purchasing preamble or reduce it to supporting decoration.
-- On mobile, stack the gallery first, followed by product details, options, and the purchase action.
-- Depart from this pattern only when another composition demonstrably improves product evaluation or task completion.
+For commerce and product-detail pages (gallery/buying-column anatomy, uninterrupted purchase paths, baseline-aligned prices, unavailable-stock states, and merchandising-heavy retail edge cases), read [references/commerce.md](references/commerce.md).
 
 ## Websites Without Source Access
 
@@ -294,7 +269,7 @@ Stopping perpetual decorative motion means returning it to rest, not freezing it
 Correct these when they occur within scope, unless brand or function clearly requires them:
 
 - Tinted warm or cool grays standing in for neutral alpha-black tones, including default border colors inherited from a design system. A neutral derived systematically from the product's own brand color and used consistently is brand, not a tint to correct.
-- Serif display typography or mixed serif/sans systems
+- Newly introduced serif display typography or unmotivated mixed serif/sans systems
 - All-caps text or CSS `text-transform: uppercase`
 - All-lowercase navigation or control labels
 - Emoji used as interface iconography
@@ -360,7 +335,7 @@ Four checks in this list are hard to do by eye and are scripted in `scripts/`, a
 
 - `node scripts/lines.js <url>` — every rule the page paints, horizontal and vertical, with the mechanism drawing it. Run it after any pass that removes dividers.
 - `node scripts/tints.js <url>` — colors whose channel spread marks them as tinted neutrals, plus an inventory of the saturated color a monochrome pass has to account for.
-- `node scripts/density.js <url>` — items visible per screen, so a density claim is measured rather than estimated.
+- `node scripts/density.js <url> [desktop|mobile] [screens] [--css=<file>] [--after=<url2>]` — items visible per screen, so a density claim is measured rather than estimated (single-pass by default; pass `--css` or `--after` for a before/after diff).
 - `node scripts/bands.js <url>` — a long page sliced into reviewable viewport-height captures.
 
 Read what they print rather than assuming a clean run means a clean page: each answers one narrow question, and the sections above say where each is known to mislead.

@@ -46,7 +46,7 @@ Forbidding moves produces voice. Requesting moves produces pastiche.
 
 ## Measured ceilings
 
-Rates from 20 published posts. Run `scripts/slopcheck.ts` for current numbers —
+Rates from 20 published posts. Run `../content-machine/scripts/slopcheck.ts` for current numbers —
 these drift as he writes more.
 
 | Feature | His rate | Ceiling | Notes |
@@ -95,6 +95,8 @@ emotion in a draft is load-bearing, every emotion in it was manufactured.
 
 ## Prohibitions
 
+- **No staccato short-paragraph cadence.** Keep connected thoughts together in normal multi-sentence paragraphs (3-5+ sentences when an idea continues). Stacking choppy 1-2 sentence paragraphs or dropping frequent single-sentence punchlines is one of the strongest tells readers flag as AI.
+- **No flashy punctuation cadence.** Default to plain periods and commas. Avoid em dashes, semicolons, and mid-sentence colons in short messages (Slack, email, PRs, social), and keep em dashes rare in long-form (around his 1.42/1k corpus rate, never peppered across paragraphs).
 - **No sustained metaphor.** One figure, used once. A metaphor recurring across
   three or more sections is a framework fingerprint, not an image. (The bad post ran
   "the city I'd built" through four sections.)

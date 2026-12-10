@@ -7,19 +7,17 @@
 // labelled as the top. This captures each band directly from the live page at
 // full resolution instead.
 //
-//   node scripts/bands.js <url|siteId> [desktop|mobile] [maxBands]
+//   node scripts/bands.js <url> [desktop|mobile] [maxBands]
 //
-// Writes demos/<id>/bands/<viewport>-after-01.png ... and prints the list.
+// Writes ./bands/<viewport>-01.png ... and prints the list.
 
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { resolveOrExit, fail } = require('./target');
 
-// Match run-eval's browser identity. Without the real Chrome user agent and the
-// automation hint disabled, sites behind a WAF answer these probes with a 403
-// while the screenshots taken by run-eval succeed — so the audit silently
-// measures an error page.
+// Use a real Chrome user agent with the automation hint disabled so sites
+// behind a WAF do not answer the probe with a 403 error page.
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -29,7 +27,7 @@ const INTER =
 const [, , targetArg, viewportArg, maxArg] = process.argv;
 const site = resolveOrExit(
   targetArg,
-  'usage: node scripts/bands.js <url|siteId> [desktop|mobile] [maxBands]',
+  'usage: node scripts/bands.js <url> [desktop|mobile] [maxBands]',
 );
 
 const VIEWPORTS = {
@@ -42,11 +40,7 @@ const maxBands = Number(maxArg ?? 14);
 
 
 (async () => {
-  // A demo writes beside its own captures; a URL writes to ./bands in the
-  // directory you ran from, so the tool needs no repo layout to be useful.
-  const outDir = site.dir
-    ? path.join(site.dir, 'bands')
-    : path.join(process.cwd(), 'bands');
+  const outDir = path.join(process.cwd(), 'bands');
   fs.mkdirSync(outDir, { recursive: true });
   for (const f of fs.readdirSync(outDir)) {
     if (f.startsWith(`${viewportName}-`)) fs.unlinkSync(path.join(outDir, f));

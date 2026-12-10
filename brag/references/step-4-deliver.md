@@ -15,17 +15,9 @@ For a visual gut-check before rendering, optionally capture key frames:
 npx hyperframes snapshot   # PNG key frames
 ```
 
-## Preview
-
-```bash
-npx hyperframes preview
-```
-
-Tell the user the preview is running and give them the localhost URL. Invite them to check it before rendering.
-
-If the user approves or asks to render:
-
 ## Render
+
+Once `npx hyperframes check` passes, render directly to `<output-dir>/brag.mp4` (it is a reversible local file; no confirmation needed):
 
 ```bash
 npx hyperframes render --output ../brag.mp4
@@ -42,6 +34,16 @@ For final delivery:
 ```bash
 npx hyperframes render --quality high --output ../brag.mp4
 ```
+
+### Optional: Preview
+
+When the user asks to preview first or wants to iterate on timing before rendering:
+
+```bash
+npx hyperframes preview
+```
+
+Give them the localhost URL and iterate before running the final render.
 
 ## Pick the poster frame
 
@@ -152,7 +154,6 @@ After this step, `<output-dir>/` should contain:
   brag.mp4                — the rendered video
   brag.jpg                — the poster (best frame, for <video poster>)
   brag-plan.md            — the plan and storyboard
-  composition-brief.md    — the Hyperframes handoff brief
   share-copy.txt          — the share caption
   composition/            — the Hyperframes project
     index.html

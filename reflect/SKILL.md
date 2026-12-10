@@ -1,71 +1,54 @@
 ---
 name: reflect
-description: Spawn three parallel review subagents over the active transcript, surface learnings, and route each to a concrete edit on an existing skill. Use when the user says reflect.
+description: Mine the active conversation for durable learnings and route approved changes into skill edits, description tuning, or structural backlog items.
 disable-model-invocation: true
 ---
 
 # Reflect
 
-Mine the current conversation for durable learnings, then route them into skill edits.
+Mine the active conversation for durable, decision-changing learnings and route approved changes into skill edits, description tuning, or structural backlog items.
 
 ## When to invoke
 
-Invoke when the user says "reflect" or "/reflect". Skip when the conversation is trivial, off-topic, or already covered by an existing skill the parent followed correctly. One-offs are not learnings.
+Invoke when the user asks to reflect or runs `/reflect`. If the conversation is trivial, off-topic, or already covered by skills followed cleanly, say so and report zero accepted learnings. One-offs are not learnings.
 
 ## Process
 
-### 1. Locate the active transcript
+### 1. Run a single holistic review
 
-The parent finds its own transcript file before fanning out. The system prompt names the active workspace's `agent-transcripts/` directory. Use that path. Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.
+Read [`references/rubric.md`](references/rubric.md) and review the current conversation in one holistic pass across all three lenses (Judgment & workflow, Tooling & agent self-sufficiency, Divergent & second-order).
 
-```bash
-ls -t <agent-transcripts>/*.jsonl <agent-transcripts>/*/*.jsonl <agent-transcripts>/*/subagents/*.jsonl 2>/dev/null | head -10
-```
+- Apply every acceptance criterion in `references/rubric.md`, including the structural-mechanism check (route script/lint/runtime-enforceable rules to Backlog) and the already-covered check (read each candidate target skill before accepting a body edit).
+- Zero accepted items is a valid outcome. Do not pad findings to meet a quota.
 
-Three transcript layouts: legacy flat (`<id>.jsonl`), current nested (`<id>/<id>.jsonl`), and subagent (`<parent>/subagents/<child>.jsonl`).
+### 2. Optional fresh-context reviewer
 
-For each candidate, read the first JSONL line and check that `message.content[0].text` contains the conversation's opening user prompt. Take the matching path. If no path resolves, write a tight digest of the session and pass that instead.
+Default to the single pass above. Only when the session is very long or confirmation bias is a real concern, spawn **one** fresh-context reviewer subagent (via `dispatch` or the harness's sub-agent tool):
 
-### 2. Spawn three reviewers in parallel
+- Pass `references/rubric.md` plus a concise session digest or transcript path.
+- Keep the reviewer read-only on repository files (allow read-only lookup tools if the session referenced external tickets, threads, or traces).
+- Merge its output with your pass before presenting to the user; convergent findings carry higher confidence.
 
-One message, three `Task` calls, `subagent_type: generalPurpose`, explicit `model:` on each, agent mode (`readonly: false`). Reviewers need MCP access for context lookups (tickets, chat threads, observability traces referenced in the transcript). Readonly strips MCPs.
+### 3. Present and wait for approval
 
-| Lens      | `model`                                                                          | Prompt template                    |
-| --------- | -------------------------------------------------------------------------------- | ---------------------------------- |
-| Judgment  | your configured reflect-judgment model (default `claude-fable-5-1-thinking-max`) | `references/judgment-reviewer.md`  |
-| Tooling   | your configured reflect-tooling model (default `gpt-5.6-sol-max`)                | `references/tooling-reviewer.md`   |
-| Divergent | your configured reflect-judgment model (default `claude-fable-5-1-thinking-max`) | `references/divergent-reviewer.md` |
+Present the full **Accepted / Rejected / Backlog** output to the user and wait for explicit approval before editing any skill.
 
-Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the `Task` response body.
+Skill changes affect every future session. Do not auto-apply. The user may approve a subset, edit proposals, or redirect routings.
 
-### 3. Synthesize
+### 4. Apply approved changes
 
-One `Task` call, `subagent_type: generalPurpose`, using your configured reflect-judgment model (default `claude-fable-5-1-thinking-max`), agent mode (`readonly: false`). The synthesizer's quality check includes spot-verifying citations, which can require MCP access. Readonly strips MCPs. Use `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. The synthesizer returns a structured Accepted / Rejected / Backlog list.
+Follow each approved item's routing:
 
-### 4. Structural enforcement check
+- **Trivial existing-skill edit** (a one-line bullet, tightened sentence, or corrected fact): edit the target skill directly.
+- **Substantive existing-skill edit** (new section, pattern table, >~10 lines), **`tune description: <skill path>`**, or **`new skill: <kebab-name>`**: read `../writing-for-agents/SKILL.md` and `../writing-for-agents/SKILL-MECHANICS.md` first, then apply the edit or draft the skill following their guidance (context pointers, information hierarchy, pruning, invocation mechanics).
+- **Validation**: if the repo provides a skill validator script or check, run it on every touched skill before finishing.
+- **Backlog items**: report them clearly in the output and summary. Only file them to an issue tracker if the user asks or a project convention specifies one.
 
-Sanity-check the synthesizer's Accepted list. For any item that would be enforced more reliably by a lint rule, script, metadata flag, or runtime check, move it from Accepted to Backlog. See the **encode-lessons-in-structure** principle skill.
-
-### 5. Apply
-
-Before applying any Accepted edit, present the synthesizer's full Accepted/Rejected/Backlog output to the user and wait for explicit approval. The user picks which subset to apply and may redirect routings. Skill changes affect every future agent in the org. Do not auto-apply.
-
-Backlog items file to whatever devex / backlog tracker your team uses automatically. Only the Accepted list waits for approval.
-
-For each approved Accepted item, follow the Routing field exactly:
-
-- Trivial existing-skill edit (a one-line bullet, a tightened sentence, a stale fact corrected): parent does directly.
-- Substantive existing-skill edit (a new section, a new pattern table, more than ~10 lines): hand to Cursor's built-in `create-skill` skill and run its draft / test / iterate loop.
-- `tune description: <skill path>` (the skill exists but didn't trigger when it should have): hand to `create-skill` and run its description-optimization loop.
-- `new skill via create-skill: <kebab-name>`: hand creation to `create-skill`. Do not invent the shape ad hoc.
-
-If your environment ships a SKILL.md validator, run it on every touched skill before declaring done. Skip this step if it doesn't.
-
-### 6. Summarize for the user
+### 5. Summarize
 
 Short list, no preamble:
 
-- Edits applied: `<skill path>`. What changed, one line each.
-- New skills created: `<skill path>`. One line each (rare).
-- Backlog filed to the devex tracker: `<issue title>` (`<tags>`). One line each.
-- Dropped: one line per rejected finding + reason from the synthesizer.
+- **Edits applied**: `<skill path>` — what changed (one line each).
+- **New skills created**: `<skill path>` — one line each (if any).
+- **Backlog**: `<pattern>` -> `<suggested mechanism>` (include tracker link if filed).
+- **Dropped**: one line per rejected finding + reason.

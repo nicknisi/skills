@@ -2,7 +2,7 @@
 
 Write `<output-dir>/brag-plan.md`. One focused page. This is the creative north star for the entire video.
 
-The plan should specify what the video must communicate and what project material must be used. It should not prescribe low-level Hyperframes implementation details. Hyperframes will decide the concrete composition structure, animation mechanics, and render workflow from the brief in Step 3.
+The plan should specify what the video must communicate and what project material must be used. It should not prescribe low-level Hyperframes implementation details. Hyperframes will decide the concrete composition structure, animation mechanics, and render workflow from this plan in Step 3.
 
 ## Create the output directory
 
@@ -47,6 +47,13 @@ landing-page-only, write "none — landing-page only" and rely on Key moments in
 
 ## Format: [landscape / vertical / square] — [width]x[height]
 ## Duration: [target seconds]
+
+## Source material
+- Project root: [path]
+- Primary source files read: [index.html, styles.css, README, etc.]
+- Verbatim UI copy to preserve:
+  - [line 1]
+  - [line 2]
 
 ## Visual identity (from the project)
 - Background: [exact color value]
@@ -131,7 +138,7 @@ Plan that floor, then keep everything else fast: entrances and transitions stay 
 Two failure modes to design out at the plan stage:
 
 - **Too much text for the scene length.** A 4s scene lands maybe 2-3 short reads at the floor, not 6. If a scene carries more text than its duration allows, cut copy or split the scene — do not speed it up.
-- **Sequential text snapped onto a fast beat.** Beat-grid reveals can land ~0.5s apart at 110+ BPM (this is what rushed the bicycles spec rows). That spacing is fine for accents (glows, dots, ticks) but too fast for readable lines. For sequential TEXT, hold each item to the floor: snap to every other beat, or reveal them quickly and hold the full set on screen afterward. Flag any sequential text reveal in the storyboard with its intended hold.
+- **Sequential text snapped onto a fast beat.** Beat-grid reveals can land ~0.5s apart at 110+ BPM. That spacing is fine for accents (glows, dots, ticks) but too fast for readable lines. For sequential TEXT, hold each item to the floor: snap to every other beat, or reveal them quickly and hold the full set on screen afterward. Flag any sequential text reveal in the storyboard with its intended hold.
 
 ## Choosing what to show
 

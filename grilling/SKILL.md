@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: Stress-test a plan, decision, or idea through relentless design-tree interviews with recommended answers. (For customer-facing engineering contracts without recommendations before cold defense, use `whiteboard`.)
 disable-model-invocation: true
 ---
 

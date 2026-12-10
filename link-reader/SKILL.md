@@ -1,6 +1,6 @@
 ---
 name: link-reader
-description: Fetch readable content from URLs. Tweets, Twitter/X articles, and Reddit posts go through proxy APIs, and other web pages (blog posts, articles, docs) are fetched as markdown when the site supports it. Use when the user provides a URL to read, or when you need the contents of any web page, including as a step inside a larger task.
+description: Fetch readable content from URLs. Tweets, Twitter/X articles, and Reddit posts go through proxy APIs, and other web pages (blog posts, articles, docs) are fetched as markdown when the site supports it. Use when the user provides a URL to read, or when you need the contents of any web page, including as a step inside a larger task. For YouTube links, use youtube-notes instead.
 ---
 
 # Link Reader
@@ -18,7 +18,7 @@ Read content from URLs as clean text. Platforms that block direct fetching go th
 **Steps**:
 
 1. Extract the path after the domain (e.g., `/trq212/status/1234567890`)
-2. Fetch `https://api.fxtwitter.com{path}` using WebFetch
+2. Fetch `https://api.fxtwitter.com{path}` with `curl -sL` (raw JSON, avoiding HTML summarizers)
 3. Parse the JSON response
 4. Format based on content type (see below)
 
@@ -81,6 +81,8 @@ Each block may have `inlineStyleRanges: [{ style, offset, length }]`:
 - `ITALIC` → `*text*`
 - `CODE` → `` `text` ``
 
+For long X Articles with dense `entityRanges`/`inlineStyleRanges`, pipe the `curl` JSON through a short inline Node or Python script rather than manually slicing UTF-16 offsets in-context.
+
 Format the full article as:
 
 ```
@@ -105,7 +107,7 @@ Likes: {likes} · Retweets: {retweets} · Views: {views}
 1. Normalize URL to `https://www.reddit.com/...`
 2. Remove any trailing query params, ensure path ends with `/`
 3. Append `.json` to the path
-4. Fetch using WebFetch
+4. Fetch with `curl -sL -A 'link-reader/1.0' "<url>.json"` (raw JSON, avoiding HTML summarizers)
 5. The response is an array of two listings:
    - `[0].data.children[0].data` → the post
    - `[1].data.children[*].data` → top-level comments
@@ -143,14 +145,6 @@ For any URL not covered above, try these in order and stop at the first that ret
 4. Only if all of that fails, fetch the HTML and extract the main `<article>` or `<main>` element yourself.
 
 A `200` response is not enough: a server that ignores the header returns `text/html`, so check the content type.
-
-## Adding New Platforms
-
-To extend this skill for a new platform:
-
-1. Add a new section with URL patterns and proxy strategy
-2. Document the JSON response shape
-3. Add formatting instructions
 
 ## General Guidelines
 

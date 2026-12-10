@@ -1,16 +1,20 @@
-// Count how much content is visible per screen, before and after the theme.
+// Count how much content is visible per screen, optionally comparing before and after.
 //
 // The skill names reduced density as an escalation trigger and asks for counts
 // before and after, but judging that from screenshots does not work on a long
 // page — you cannot hold nine screens in your head, and a change that adds
 // height while removing nothing looks fine in every individual shot. This
-// scrolls a viewport at a time and counts the distinct links intersecting each
-// screen, with and without the stylesheet, in one run.
+// scrolls a viewport at a time and counts the distinct links and headings
+// intersecting each screen.
 //
-//   node scripts/density.js <url|siteId> [desktop|mobile] [screens]
+// Single-page audit:
+//   node scripts/density.js <url> [desktop|mobile] [screens]
+//
+// Before/after comparison (inject an override stylesheet or compare two URLs):
+//   node scripts/density.js <url> [desktop|mobile] [screens] --css=<file>
+//   node scripts/density.js <url> [desktop|mobile] [screens] --after=<url2>
 
 const fs = require('fs');
-const path = require('path');
 const { chromium } = require('playwright-core');
 const { resolveOrExit, fail } = require('./target');
 
@@ -19,11 +23,31 @@ const INTER =
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-const [, , targetArg, viewportArg, screensArg] = process.argv;
-const site = resolveOrExit(
-  targetArg,
-  'usage: node scripts/density.js <url|siteId> [desktop|mobile] [screens]',
-);
+const USAGE =
+  'usage: node scripts/density.js <url> [desktop|mobile] [screens] [--css=<file>] [--after=<url2>]';
+
+const rawArgs = process.argv.slice(2);
+const cssArg = rawArgs.find((a) => a.startsWith('--css='));
+const afterArg = rawArgs.find((a) => a.startsWith('--after='));
+const positional = rawArgs.filter((a) => !a.startsWith('--'));
+const [targetArg, viewportArg, screensArg] = positional;
+
+const site = resolveOrExit(targetArg, USAGE);
+const afterSite = afterArg
+  ? resolveOrExit(afterArg.slice('--after='.length), USAGE)
+  : null;
+
+let overrideCss = '';
+if (cssArg) {
+  const cssPath = cssArg.slice('--css='.length);
+  if (!cssPath || !fs.existsSync(cssPath)) {
+    console.error(`CSS file not found: "${cssPath}"`);
+    process.exit(1);
+  }
+  overrideCss = fs.readFileSync(cssPath, 'utf8');
+}
+
+const compareMode = Boolean(overrideCss || afterSite);
 
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
@@ -92,29 +116,53 @@ async function measure(page, css) {
 }
 
 (async () => {
-  const { theme, shared } = site;
-
   const browser = await chromium.launch({
     channel: 'chrome',
     headless: true,
     args: ['--disable-blink-features=AutomationControlled'],
   });
 
-  const results = {};
-  for (const [label, css] of [['before', ''], ['after', theme]]) {
+  const runPass = async (url, css) => {
     const page = await browser.newPage({ viewport, bypassCSP: true, userAgent: UA });
-    await page.goto(site.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForTimeout(2500);
-    await page.addStyleTag({ content: shared }).catch(() => {});
-    results[label] = await measure(page, css);
+    const result = await measure(page, css);
     await page.close();
+    return result;
+  };
+
+  const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
+
+  if (!compareMode) {
+    const result = await runPass(site.url, '');
+    await browser.close();
+
+    console.log(
+      `${site.name} — ${viewportName} density over ${screens} screens of ${viewport.height}px\n`,
+    );
+    console.log('  screen    links  head');
+    for (let i = 0; i < screens; i++) {
+      const r = result.rows[i] || { links: 0, headings: 0 };
+      console.log(
+        `  ${String(i + 1).padStart(6)}  ${String(r.links).padStart(7)}${String(
+          r.headings,
+        ).padStart(6)}`,
+      );
+    }
+    const totalLinks = sum(result.rows, 'links');
+    console.log(`\n  links across those screens  ${totalLinks}`);
+    console.log(`  distinct links on page      ${result.total}`);
+    console.log(`  page height                 ${result.height}px`);
+    return;
   }
+
+  const b = await runPass(site.url, '');
+  const a = await runPass(afterSite ? afterSite.url : site.url, overrideCss);
   await browser.close();
 
-  const b = results.before;
-  const a = results.after;
+  const label = afterSite ? `${site.name} -> ${afterSite.name}` : site.name;
   console.log(
-    `${site.name} — ${viewportName} density over ${screens} screens of ${viewport.height}px\n`,
+    `${label} — ${viewportName} density over ${screens} screens of ${viewport.height}px\n`,
   );
   console.log('  screen        before          after');
   console.log('              links  head   links  head');
@@ -128,7 +176,6 @@ async function measure(page, css) {
       ).padStart(6)}  ${String(ar.links).padStart(6)}${String(ar.headings).padStart(6)}${flag}`,
     );
   }
-  const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
   const bl = sum(b.rows, 'links');
   const al = sum(a.rows, 'links');
   const pct = bl ? Math.round(((al - bl) / bl) * 100) : 0;

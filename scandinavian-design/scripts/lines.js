@@ -12,16 +12,12 @@
 // swaps off-screen rows for empty placeholders. Both failure modes report
 // "none" while the page is visibly full of lines.
 //
-//   node scripts/lines.js <siteId> [yMin] [yMax] [width]
+//   node scripts/lines.js <url> [yMin] [yMax] [width]
 
-const fs = require('fs');
-const path = require('path');
 const { chromium } = require('playwright-core');
 
-// Match run-eval's browser identity. Without the real Chrome user agent and the
-// automation hint disabled, sites behind a WAF answer these probes with a 403
-// while the screenshots taken by run-eval succeed — so the audit silently
-// measures an error page.
+// Use a real Chrome user agent with the automation hint disabled so sites
+// behind a WAF do not answer the probe with a 403 error page.
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
@@ -33,7 +29,7 @@ const { resolveOrExit, fail } = require('./target');
 const [, , targetArg, yMinArg, yMaxArg, widthArg] = process.argv;
 const site = resolveOrExit(
   targetArg,
-  'usage: node scripts/lines.js <url|siteId> [yMin] [yMax] [width]',
+  'usage: node scripts/lines.js <url> [yMin] [yMax] [width]',
 );
 
 const yMin = Number(yMinArg ?? 0);

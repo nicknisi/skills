@@ -3,7 +3,8 @@
 Creates `~/.explain-this/LEARNER.md`. Design principle: **reveal, don't ask for
 self-report** — people are bad at describing how they learn, so every question
 extracts the answer behaviorally. One question per turn, curious-colleague
-tone, no system jargon until the reveal. Target ~10 minutes, hard cap 15.
+tone, no system jargon until the reveal. Pacing is bounded by the turn cap
+(7 questions, max 1 follow-up each).
 
 ## Opener (framing, not a question)
 
@@ -26,7 +27,7 @@ tone, no system jargon until the reveal. Target ~10 minutes, hard cap 15.
 ## Conduct rules
 
 - **One question per turn.** Never a wall of questions.
-- **Max one follow-up per question.** The time cap beats completeness — TODO
+- **Max one follow-up per question.** Keeping momentum beats completeness; TODO
   gaps in the profile are fine.
 - **Mirror only non-obvious inferences.** When you draw a conclusion the
   person didn't state ("sounds like you need the why before the how — is that
