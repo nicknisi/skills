@@ -15,13 +15,12 @@ See [`writing-for-agents/SKILL.md`](../writing-for-agents/SKILL.md) and [`writin
 
 ## Skill catalog
 
-### Model-invoked (8)
+### Model-invoked (7)
 
 Always visible to the agent so it can reach them autonomously when relevant.
 
 | Skill | Description |
 |-------|-------------|
-| **be-delusional** | Rewrite a tame task or prompt into an order-of-magnitude, verifiable ask with a hard invariant and proof bar, then stop. |
 | **diagnosing-bugs** | Diagnosis loop for hard bugs and performance regressions: build a tight, red-capable repro before hypothesizing. |
 | **domain-modeling** | Build and sharpen a project's domain model, maintain a glossary-only `CONTEXT.md`, and record lightweight ADRs. |
 | **link-reader** | Fetch readable content from non-YouTube URLs: proxy APIs for X/Twitter and Reddit, markdown-first fallback for general web pages. |
