@@ -15,12 +15,13 @@ See [`writing-for-agents/SKILL.md`](../writing-for-agents/SKILL.md) and [`writin
 
 ## Skill catalog
 
-### Model-invoked (7)
+### Model-invoked (8)
 
 Always visible to the agent so it can reach them autonomously when relevant.
 
 | Skill | Description |
 |-------|-------------|
+| **catch-up** | Read-only briefing on what changed, what's verified and what needs you, from a dirty folder to work spread across agents and PRs. |
 | **diagnosing-bugs** | Diagnosis loop for hard bugs and performance regressions: build a tight, red-capable repro before hypothesizing. |
 | **domain-modeling** | Build and sharpen a project's domain model, maintain a glossary-only `CONTEXT.md`, and record lightweight ADRs. |
 | **link-reader** | Fetch readable content from non-YouTube URLs: proxy APIs for X/Twitter and Reddit, markdown-first fallback for general web pages. |
