@@ -14,6 +14,14 @@ Keep the current lead and context. Check the goal, acceptance criteria, decision
 
 Briefly name the bottleneck and the orchestration shape that removes it, then act without asking permission for in-scope delegation. Existing approval gates for risky, destructive, or external actions still apply.
 
+## Acceptance tests before big handoffs
+
+Before handing off a large multi-file change, refactor, or migration to an autonomous run (`workflow`, `/goal`, background `dispatch`, or a remote worker), write a small set of outside-in acceptance tests first:
+
+- Focus on what could look fine and still be broken (real end-to-end flows, property checks over generated inputs, or differential snapshots comparing current and new behavior).
+- Keep the set small enough for the human to review every test, show which ones fail today and why, and get agreement before editing implementation code.
+- Commit those tests and treat their paths as off-limits during implementation. If an acceptance test looks wrong or blocked mid-run, stop and report the blocker instead of editing the test to go green.
+
 ## Pick the right execution shape
 
 Default to the lightest shape that removes the bottleneck:

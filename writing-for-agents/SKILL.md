@@ -62,6 +62,7 @@ Splitting a document or dispatching a sub-agent spends load and cold-start overh
 ## Verification, gates, and budgets
 
 - **Deterministic verification**: offload repeatable mechanical checks to executable scripts and trust their output without restating the checklist in prose. Verify non-mechanical work against real artifacts (diffs, test runs, rendered output), not generic self-audit rituals.
+- **Hard-rule triage**: any prose `never`, `always`, `must`, or `don't` is still up to the model. For rules that cannot be broken, move enforcement to a deny rule, hook, or CI check, and keep one plain sentence stating the rule and *why* in `AGENTS.md` / `CLAUDE.md` so reviewers and autonomous sessions share the boundary. Keep prose-only rules strictly for judgment calls, and state the reason behind each rule so the model knows where it does not apply.
 - **Scoped gates**: reserve human approval gates for external, irreversible, destructive, or genuine judgment decisions. Let reversible local defaults run without stalling.
 - **Observable budgets and model tiers**: express budgets in observable harness units (turns, action counts, diff size) rather than wall-clock estimates, and pick models by capability tier rather than hardcoded point releases.
 

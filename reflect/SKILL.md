@@ -1,18 +1,32 @@
 ---
 name: reflect
-description: Mine the active conversation for durable learnings and route approved changes into skill edits, description tuning, or structural backlog items.
+description: Mine the active conversation for durable learnings into skill edits and backlog items, or scan recent merged PRs for recurring bugs to turn into tests, lint rules, or REVIEW.md lines.
 disable-model-invocation: true
 ---
 
 # Reflect
 
-Mine the active conversation for durable, decision-changing learnings and route approved changes into skill edits, description tuning, or structural backlog items.
+Mine the active conversation for durable, decision-changing learnings and route approved changes into skill edits, description tuning, or structural backlog items. Also supports periodic PR-history reflection to stop the same bugs from slipping through twice.
 
 ## When to invoke
 
-Invoke when the user asks to reflect or runs `/reflect`. If the conversation is trivial, off-topic, or already covered by skills followed cleanly, say so and report zero accepted learnings. One-offs are not learnings.
+Invoke when the user asks to reflect or runs `/reflect`.
 
-## Process
+- **Session mode (default):** mine the active conversation. If the conversation is trivial, off-topic, or already covered by skills followed cleanly, say so and report zero accepted learnings. One-offs are not learnings.
+- **PR-history mode:** when the user asks to mine PR history (for example `/reflect prs [N]` or "stop the same bugs from getting through twice"), run the PR-history flow below instead of session reflection.
+
+## PR-history mode
+
+1. Use `gh` (read-only) to inspect review comments, follow-up fix PRs, and reverts across the last 50 merged PRs (or the user-specified count).
+2. Read existing CI checks, lint config, and `REVIEW.md` (if present) so you do not propose duplicates.
+3. Group failure modes and keep only problems that appeared in **at least two merged PRs** and are not yet caught automatically.
+4. For each recurring problem, propose the strongest cheap mechanism, preferring executable checks over prose:
+   - a regression, property, or differential test
+   - a lint rule or CI check
+   - one concrete line in `REVIEW.md` (only when static checks cannot catch it)
+5. Present the list with linked PR numbers, the proposed target, and the draft change, then wait for explicit approval before editing any file. Zero recurring patterns is a valid outcome.
+
+## Session mode process
 
 ### 1. Run a single holistic review
 
