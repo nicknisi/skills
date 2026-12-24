@@ -30,7 +30,7 @@ Always visible to the agent so it can reach them autonomously when relevant.
 | **writing-for-agents** | Reference for authoring skills, `AGENTS.md` / `CLAUDE.md`, and agent-consumed docs. |
 | **youtube-notes** | Pull YouTube captions and metadata into chapter-aligned notes with clickable timestamps. |
 
-### User-invoked (22)
+### User-invoked (21)
 
 Set `disable-model-invocation: true` to stay out of always-loaded context; invoke explicitly with `/skill:<name>`.
 
@@ -40,7 +40,6 @@ Set `disable-model-invocation: true` to stay out of always-loaded context; invok
 | **brag** | Turn the current project codebase into a short, polished Hyperframes launch video. |
 | **brainrot** | Turn any topic or dense document into a 9:16 narrated lesson with word-synced captions (neural TTS + browser fallback) and synced 3D parkour. |
 | **content-machine** | Turn raw notes, logs, and interview answers into flat, provenance-tracked blog and talk drafts in Nick's voice, backed by `scripts/slopcheck.ts`. |
-| **create-verification-skill** | Generate a project-local verification skill and feature map that drives an app end-to-end. |
 | **eli5** | Explain a topic to a complete novice using a visual-first HTML artifact. |
 | **explain-this** | Explain a paper, PDF, article, or codebase for genuine understanding using a learner profile, quizzes, and SM-2 spaced repetition. |
 | **fresh-eyes** | One-off first-time-user UX QA: five isolated Chrome personas walk a web app, rank friction, fix chosen issues, and replay to prove it. |
@@ -48,7 +47,7 @@ Set `disable-model-invocation: true` to stay out of always-loaded context; invok
 | **llms-visibility** | Make websites, docs, and blogs readable to LLMs and coding agents via `llms.txt`, `.md` routes, `Accept: text/markdown`, `Link` headers, and `Content-Signal`. |
 | **orchestrate** | Orchestrate complex work from kickoff or mid-task in Pi using dynamic workflows, parallel sub-agents, and isolated worktrees. |
 | **prune-tests** | Delete or rewrite tests that guard no public behavior, plus any test-only production helpers. |
-| **reflect** | Mine the active conversation for durable learnings and route approved changes into skill edits, description tuning, or structural backlog items. |
+| **reflect** | Mine the active session for durable skill learnings, or scan recent merged PRs for recurring bugs to turn into tests, lint rules, or `REVIEW.md` lines. |
 | **scandinavian-design** | Apply a neutral black-and-white Scandinavian UI system with restrained typography, purposeful imagery, and Playwright verification scripts. |
 | **show-me** | Explain the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts. |
 | **skill-distill** | Distill a successful coding-agent session into an iteratively tested skill for an open-weight student model and harness. |

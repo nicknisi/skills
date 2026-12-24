@@ -20,6 +20,7 @@ const FOSSIL_PATTERNS = [
   { re: /\/skill:orc\b/, label: '/skill:orc (renamed to orchestrate)' },
   { re: /\bshow-me-your-work\b/, label: 'show-me-your-work' },
   { re: /\btighten-prose\b/, label: 'tighten-prose' },
+  { re: /\bcreate-verification-skill\b/, label: 'create-verification-skill (removed)' },
 ];
 
 function parseFrontmatter(text) {

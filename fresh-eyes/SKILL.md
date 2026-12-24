@@ -3,8 +3,7 @@ name: fresh-eyes
 description: >
   One-off first-time-user UX QA for a running web app: five simulated new-user
   personas test the first-run flow in real Chrome, rank friction by impact, fix
-  chosen issues, and replay to verify. Use for one-off first-run UX audits; use
-  create-verification-skill when you want a persistent repo verification harness.
+  chosen issues, and replay to verify.
 disable-model-invocation: true
 ---
 
